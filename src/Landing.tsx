@@ -29,24 +29,23 @@ export default function Landing({returning,reading,visit}:Props){
   }
   function draw(now:number){
    const dt=last?Math.min(.08,(now-last)/1000):0
-   last=now;t+=dt
+   last=now
+   if(latest.current.reading){clear();id=requestAnimationFrame(draw);return}
+   t+=dt
    const prev=d
-   if(latest.current.reading)clear()
-   else{
-    const forward=['ArrowRight','KeyD','ArrowUp','KeyW'].some(k=>keys.has(k))
-    const back=['ArrowLeft','KeyA','ArrowDown','KeyS'].some(k=>keys.has(k))
-    const step=dt*(mounted?235:167)
-    if(goal!==null){
-     if(Math.abs(goal-d)<=step){
-      d=goal;goal=null
-      if(mounted){
-       if(d===hill){latest.current.visit('up');return}
-       mounted=false;goal=stops.up
-      }else if(action==='dock'&&d===74){latest.current.visit('dock');return}
-      else if(action)perform(action)
-     }else d+=Math.sign(goal-d)*step
-    }else d=Math.max(stops.dock,Math.min(stops.up,d+(Number(forward)-Number(back))*step))
-   }
+   const forward=['ArrowRight','KeyD','ArrowUp','KeyW'].some(k=>keys.has(k))
+   const back=['ArrowLeft','KeyA','ArrowDown','KeyS'].some(k=>keys.has(k))
+   const step=dt*(mounted?235:167)
+   if(goal!==null){
+    if(Math.abs(goal-d)<=step){
+     d=goal;goal=null
+     if(mounted){
+      if(d===hill){latest.current.visit('up');return}
+      mounted=false;goal=stops.up
+     }else if(action==='dock'&&d===74){latest.current.visit('dock');return}
+     else if(action)perform(action)
+    }else d+=Math.sign(goal-d)*step
+   }else d=Math.max(stops.dock,Math.min(stops.up,d+(Number(forward)-Number(back))*step))
    drawLanding(c,bg,adam,t,d,Math.sign(d-prev),mounted)
    id=requestAnimationFrame(draw)
   }

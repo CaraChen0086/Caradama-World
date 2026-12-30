@@ -1,6 +1,6 @@
 import Backpack from './Backpack'
 import type {Bag} from './game/companions'
-import {Photo} from './Photo'
+import {Photo,Album} from './Photo'
 import {autumnDays,springPhotos,cover,shared,customCover} from './library'
 import Ride from './Ride'
 import type {Departure as Route} from './game/ride'
@@ -47,7 +47,6 @@ export default function App(){
  })).then(list=>{if(!controller.signal.aborted){setAlbums(list.filter(m=>m.photos.length));setReady(true)}})
  return ()=>controller.abort()
  },[screen])
- const [photo,index]=useState(0)
  const [,refresh]=useState(0)
  function finish(){if(travel)go(travel);fly(null)}
  useEffect(()=>{
@@ -62,6 +61,12 @@ export default function App(){
  if(scene.current)scene.current.blocked=!!(settings||memory||travel||bag)
  if(memory&&!save.seen.includes(memory.id)){save.seen.push(memory.id);persist()}
  },[screen,settings,memory,travel,bag])
+ useEffect(()=>{
+  const world=scene.current
+  if(!memory||!world?.scene?.isActive())return
+  world.scene.pause()
+  return ()=>{if(scene.current===world)world.scene.resume()}
+ },[!!memory])
  const [status,message]=useState('')
  const date=memory?.date
  useEffect(()=>{
@@ -76,7 +81,7 @@ export default function App(){
  const mount=useRef<HTMLDivElement>(null)
  const scene=useRef<WorldScene|null>(null)
  function close(){
- index(0);setMemory(null)
+ setMemory(null)
  if(scene.current){scene.current.input.keyboard?.resetKeys();scene.current.blocked=false}
  }
  useEffect(()=>{
@@ -120,7 +125,7 @@ export default function App(){
  <button className="townMap" onClick={e=>{scene.current?.toggleMap();e.currentTarget.blur()}}>Map · M</button>
  <button className="back" onClick={()=>go('map')}>‹ Our Journey</button>
  {ready&&albums.length>0&&<nav className="snapshots" aria-label="Photo memories">{albums.filter(m=>!balt||!atStop(m)).map(m=>
- <button key={m.id} aria-label={m.date+' · '+m.photos.length+' photos'} onClick={()=>{index(0);setMemory(m)}}>
+ <button key={m.id} aria-label={m.date+' · '+m.photos.length+' photos'} onClick={()=>{setMemory(m)}}>
  <Photo src={m.photos[0]} alt=""/>{m.date.slice(5).replace('-','/')}</button>)}</nav>}
  {!shared&&balt&&ready&&!albums.length&&<a className="help" href="http://127.0.0.1:5189/" target="_blank" rel="noreferrer">{offline?'Photo service offline':'Add dates in Photo Manager ↗'}</a>}
  {!balt&&ready&&!hint&&!bag&&!memory&&<div className="instructions gardenHint">WASD / arrows to move　·　Click Adam or press B for backpack</div>}
@@ -129,7 +134,7 @@ export default function App(){
  </main>}
  {route&&<Ride route={route} done={finishRide} reading={!!memory||!!bag} bag={showBag} showDay={day=>{
  const m=albums.find(m=>m.date===day)
- if(m){index(0);setMemory(m)}
+ if(m){setMemory(m)}
  }}/>}
  {screen!=='title'&&!travel&&!route&&<button className="place" aria-label="Audio settings" onClick={()=>show(true)}>{save.mute?'♫ ×':'♫'}</button>}
  {travel&&<div className="sky" style={{animationDuration:travel==='map'?'4s':'1.5s'}}><i/><i/><button autoFocus className="back" onClick={finish}>Skip ›</button></div>}
@@ -138,11 +143,8 @@ export default function App(){
  <button autoFocus className="modal-close" aria-label="Close" onClick={()=>{show(false);close()}}>×</button>
  {memory?<><h2>{new Date(memory.date+'T12:00').toLocaleDateString('en-US',{dateStyle:'long'})}</h2>
  {balt?<><h3>{memory.title}</h3>{memory.event&&<p className="recall">{memory.event}</p>}</>:<strong>{memory.event}</strong>}
- <div className="album">{memory.photos.length?<><Photo src={memory.photos[photo]} alt={(memory.event||memory.title)+' '+(photo+1)}/>
- <div><button aria-label="Previous photo" disabled={memory.photos.length===1} onClick={()=>index((photo+memory.photos.length-1)%memory.photos.length)}>◀</button>
- <span aria-live="polite"> {photo+1} / {memory.photos.length} </span>
- <button aria-label="Next photo" disabled={memory.photos.length===1} onClick={()=>index((photo+1)%memory.photos.length)}>▶</button></div></>:<div className="emptyAlbum">{status||'No photos for this date yet.'}
- {!status&&albums.length>0&&<><p>View another date</p>{albums.map(a=><button key={a.id} onClick={()=>{index(0);setMemory(a)}}>{new Date(a.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</button>)}</>}</div>}</div>
+ <div className="album">{memory.photos.length?<Album key={memory.id} photos={memory.photos} title={memory.event||memory.title}/>:<div className="emptyAlbum">{status||'No photos for this date yet.'}
+ {!status&&albums.length>0&&<><p>View another date</p>{albums.map(a=><button key={a.id} onClick={()=>{setMemory(a)}}>{new Date(a.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</button>)}</>}</div>}</div>
  <button onClick={close}>Keep Exploring ›</button>
 </>:<>
  <h2>Sound</h2>{(['music','effects'] as const).map(k=><label key={k}>{k}<input type="range" value={save[k]} onChange={e=>{save[k]=Number(e.target.value);mix(screen);persist();refresh(v=>v+1)}}/></label>)}

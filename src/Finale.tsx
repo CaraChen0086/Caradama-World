@@ -1,6 +1,6 @@
 import Backpack from './Backpack'
 import {discover,findFriend,type Bag} from './game/companions'
-import {Photo} from './Photo'
+import {Album} from './Photo'
 import {autumnDays} from './library'
 import {newYearPhotos} from './game/harbor'
 import {useEffect,useRef,useState} from 'react'
@@ -20,7 +20,7 @@ export default function Finale({leave}:{leave:()=>void}){
  }
  const [muted,mute]=useState(save.mute)
  const [photos,setPhotos]=useState<string[]>([])
- const [photo,select]=useState(0),[zoom,enlarge]=useState(false)
+ const [zoom,enlarge]=useState(false)
  const [error,fail]=useState(false),[attempt,retry]=useState(0)
  const [intro,title]=useState(true)
  const [page,setPage]=useState(-1)
@@ -53,19 +53,19 @@ export default function Finale({leave}:{leave:()=>void}){
   const held=(a:string,b:string)=>Number(s.keys.has(a)||s.keys.has(b))
   function draw(now:number){
    const dt=last?Math.min(.08,(now-last)/1000):0
-   last=now;t+=dt
+   last=now
+   if(s.paused){frame=requestAnimationFrame(draw);return}
+   t+=dt
    const {goal,x,y}=s
-   if(!s.paused){
-    const dx=goal?goal.x-x:held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
-    const dy=goal?goal.y-y:held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
-    const dist=Math.hypot(dx,dy),step=dt*175
-    if(goal&&dist<=step){
-     s.x=goal.x;s.y=goal.y;s.goal=null
-     if(goal.album)album(true)
-    }else if(dist){
-     s.x=clamp(x+dx*step/dist,88,1190);s.y=clamp(y+dy*step/dist,633,697)
-     if(t<6)title(false)
-    }
+   const dx=goal?goal.x-x:held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
+   const dy=goal?goal.y-y:held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
+   const dist=Math.hypot(dx,dy),step=dt*175
+   if(goal&&dist<=step){
+    s.x=goal.x;s.y=goal.y;s.goal=null
+    if(goal.album)album(true)
+   }else if(dist){
+    s.x=clamp(x+dx*step/dist,88,1190);s.y=clamp(y+dy*step/dist,633,697)
+    if(t<6)title(false)
    }
    if(!s.paused&&Math.hypot(s.x-nova.x,s.y-nova.y)<19&&discover(nova.id))backpack(nova.id)
    const moving=x!==s.x||y!==s.y
@@ -94,7 +94,6 @@ export default function Finale({leave}:{leave:()=>void}){
   return ()=>{bg.onload=null;cancelAnimationFrame(frame);window.removeEventListener('blur',clear)}
  },[])
  useEffect(()=>{mix('midnight',zoom)},[zoom])
- function turn(d:number){if(photos.length){fail(false);select(i=>(i+d+photos.length)%photos.length)}}
  useEffect(()=>{
   const s=state.current
   function key(e:KeyboardEvent){
@@ -104,10 +103,7 @@ export default function Finale({leave}:{leave:()=>void}){
    }
    if(!zoom&&e.code==='KeyB'&&!e.repeat){backpack('bag');return}
    if(e.key==='Escape'){e.preventDefault();if(!e.repeat){if(zoom)album(false);else leave()}return}
-   if(zoom){
-    if(!e.repeat&&['ArrowLeft','ArrowRight'].includes(e.code))turn(e.code==='ArrowLeft'?-1:1)
-    return
-   }
+   if(zoom)return
    if(['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){
     e.preventDefault();s.goal=null;s.keys.add(e.code)
    }else if(!e.repeat&&dialog.current.page>=0&&['KeyE','Space','Enter'].includes(e.code)){
@@ -153,11 +149,9 @@ export default function Finale({leave}:{leave:()=>void}){
  <button className="modal-close" onClick={()=>album(false)} aria-label="Close">×</button>
  <h2>December 31, 2025</h2><h3>New Year’s Eve</h3>
  <div className="album">
- {error?<p>Couldn’t open the photos. <button onClick={()=>{select(0);setPhotos([]);fail(false);retry(n=>n+1)}}>Try again</button></p>:
- photos.length?<Photo src={photos[photo]} onError={()=>fail(true)} alt={'New Year’s Eve '+(photo+1)}/>:<em>Opening album…</em>}
- {photos.length>1&&<div><button aria-label="Previous photo" onClick={()=>turn(-1)}>◀</button>
- <span aria-live="polite">{photo+1} / {photos.length}</span>
- <button aria-label="Next photo" onClick={()=>turn(1)}>▶</button></div>}</div>
+ {error?<p>Couldn’t open the photos. <button onClick={()=>{setPhotos([]);fail(false);retry(n=>n+1)}}>Try again</button></p>:
+ photos.length?<Album photos={photos} title="New Year’s Eve"/>:<div className="paperFrame"><em>Opening album…</em></div>}
+ </div>
  <button onClick={()=>album(false)}>Back to the river</button></dialog>}
  </main>
 }
