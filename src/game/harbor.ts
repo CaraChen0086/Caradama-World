@@ -25,6 +25,9 @@ export function harborDays(days:Day[]):Memory[]{
  }).filter(m=>m.photos.length)
 }
 export function canWalk(x:number,y:number){
+ // Step aside to investigate the ropes or the bench without blocking through traffic.
+ if(y>721&&y<=737&&(Math.abs(x-101)<=16||Math.abs(x-983)<=16))return true
+ if(y>=682&&y<697&&Math.abs(x-1539)<=10)return true
  if(y>=697&&y<=721&&x>=41&&x<=1676)return true
  if(x>928&&x<970)return false
  return (x>45&&x<1685&&y>=508&&y<=615) ||

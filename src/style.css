@@ -174,4 +174,4 @@ dialog.collection{width:min(640px,94vw)}
 .rideFriend::before,.rideFriend::after{content:'✦';position:absolute;left:12%;top:25%;font-size:clamp(16px,2.5vw,34px);color:#fff6b0;text-shadow:0 2px 3px #a04320;animation:twinkling .65s infinite alternate}
 .rideFriend::after{left:auto;right:13%;top:7%;animation-delay:-.52s}
 @media(prefers-reduced-motion:reduce){.rideFriend::before,.rideFriend::after,.rideFriend svg,.friendGlow,.friendGlow::before,.friendGlow::after{animation:none}}
-.night .nova{left:70%;top:calc(86% + var(--pan,0%));width:7.5%;height:12%}
+.night .nova{left:2%;top:calc(80% + var(--pan,0%));width:6.5%;height:11%}

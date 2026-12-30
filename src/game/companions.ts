@@ -4,8 +4,9 @@ import {save,persist,chime} from '../audio'
 function mirror(half:string[]){
  return half.map(row=>row+[...row].reverse().join(''))
 }
+// x,y is a walkable meeting point. A perch can sit on scenery just beyond it.
 export const friends = [
- {id:'ripple',region:'Malvern',level:90,name:'Ripple',home:'Lily pond',x:1169,y:374,glow:'#ff92ad',
+ {id:'ripple',region:'Malvern',level:90,name:'Ripple',home:'Pond reeds',x:1116,y:361,perch:[1124,342],glow:'#ff92ad',
   // Lotus petals, a pearly water drop and two little fins
   art:[
    '.........kk........',
@@ -24,7 +25,7 @@ export const friends = [
    '..ktkkbbtwwtbbkktk.',
    '...kk.kttkkttk.kk..',
    '.......kk..kk......']},
- {id:'pip',region:'Malvern',level:85,name:'Pip',home:'Under the oak',x:536,y:360,glow:'#ffcb52',
+ {id:'pip',region:'Malvern',level:85,name:'Pip',home:'Oak bench',x:530,y:369,perch:[533,360],glow:'#ffcb52',
   // Acorn cap, leafy ears and a curled copper tail
   art:[
    '.........kk..kkk....',
@@ -43,7 +44,7 @@ export const friends = [
    '...kkoaooywwyoaok...',
    '.....kkyykakkyyk....',
    '.......kk...kkk.....']},
- {id:'wisp',region:'Malvern',level:89,name:'Wisp',home:'Wildflowers',x:651,y:495,glow:'#82e7ff',
+ {id:'wisp',region:'Malvern',level:89,name:'Wisp',home:'Adam’s curtains',x:301,y:483,perch:[299,505],glow:'#82e7ff',
   // Crescent moon markings and long swallowtail streamers
   art:[
    '.kk....k...k....kk.',
@@ -61,42 +62,42 @@ export const friends = [
    '..kbvk..kkk..kvbk..',
    '..ktk.........ktk..',
    '..kk...........kk..']},
- {id:'coral',name:'Coral',region:'Malvern',home:'West pier',level:88,x:480,y:842,glow:'#ff9675',
+ {id:'coral',name:'Coral',region:'Malvern',home:'Kitchen stool',level:88,x:106,y:291,perch:[82,296],glow:'#ff9675',
   // Reef crab with a tiny pearl crown
   art:mirror([
    '.........k','..kk....kw','..krk..kty','k.krk..kyy','krkrkk..kk','kporrkkkrr','kroorkryoo','.kkkroywww','..kakowkww','...krowkww',
    '.kkkropwwy','krrkkooyyy','kakkkarooo','.k.kkkakkk','..kaaka...','..k..k....'])},
- {id:'marina',name:'Marina',region:'Malvern',home:'East pier',level:91,x:792,y:842,glow:'#67f0e0',
+ {id:'marina',name:'Marina',region:'Malvern',home:'Pier lantern',level:91,x:797,y:844,perch:[800,835],glow:'#67f0e0',
   // Little glass jelly with scalloped bells
   art:mirror([
    '........kk','......kktw','.....ktwww','....ktwwtt','...kbttttw','...kbtwtwy','..kbtttttt','..kvbbkwtt','..kvtbkktt','.ktbtbppbt',
    '.kkttkttkk','...kkbkkvk','...kttkkbk','..kttk.kvt','...kk..ktk','........k.'])},
- {id:'zephyr',name:'Zephyr',region:'Malvern',home:'Airport gate',level:90,x:1141,y:841,glow:'#b4eaff',
+ {id:'zephyr',name:'Zephyr',region:'Malvern',home:'Bus stop flowers',level:90,x:1111,y:840,perch:[1114,825],glow:'#b4eaff',
   // A wind-swift with wing-tip stripes
   art:mirror([
    '.........k','k.......kw','kbk...kkwt','ktbk.kbbtt','ktwwkkvtww','.kbttkvkww','.kwbbkvkwy','..kkbtbpwo','....kkbtwo','...kwttbww',
    '....kkbttw','......kvbb','.....kbbkk','....kttk..','...ktwk...','...kkk....'])},
- {id:'cider',name:'Cider',region:'Baltimore',home:'Maple shade',level:92,x:212,y:588,glow:'#ffc349',
+ {id:'cider',name:'Cider',region:'Baltimore',home:'Maple bench',level:92,x:405,y:544,perch:[405,533],glow:'#ffc349',
   // Amber owl among maple leaves
   art:mirror([
    '...k.....k','...kok..ky','...kyoakoy','..kkyyoooy','...kaooooa','..kaayyaya','..koywkwwo','..koykkwwo','.kaaywkwyo','.koakwwwko',
    'koyaokkkww','kyoakooyww','.kkakoywyw','...kkkoywy','.....kkkkk','.....kyyk.'])},
- {id:'kelp',name:'Kelp',region:'Baltimore',home:'Harbor ropes',level:94,x:603,y:711,glow:'#68ffab',
+ {id:'kelp',name:'Kelp',region:'Baltimore',home:'Harbor ropes',level:94,x:101,y:733,perch:[101,736],glow:'#68ffab',
   // Fan-finned ray
   art:mirror([
    '......k...','k.....klk.','kgk...ktgk','klgk..ktll','kltgkkgltt','kltltgtttw','.kltggwwww','.kgltgwkww','..kgglwkwp','...kkgtwwp',
    '....kggttw','...kglkktt','..kgkk..kk','..kk....kb','........kb','.........k'])},
- {id:'clover',name:'Clover',region:'Philly',home:'Market lights',level:91,x:1510,y:594,glow:'#acf469',
+ {id:'clover',name:'Clover',region:'Philly',home:'Theater flowers',level:91,x:1275,y:510,perch:[1276,500],glow:'#acf469',
   // Flower-backed orchard beetle
   art:mirror([
    '.....kk..k','....kllkkp','....kglkpw','.....kkkpy','....kgggkk','...kllgggl','..kkllylgg','.kklgllggw','..kglgwkww','.kkgggwkww',
    'kllkggpwwr','.kkkgkgllw','...kkgkggl','..klkkgkkk','..kk.kgk..','......k...'])},
- {id:'opal',name:'Opal',region:'Philly',home:'West boardwalk',level:95,x:1070,y:712,glow:'#feb1ee',
+ {id:'opal',name:'Opal',region:'Philly',home:'Mooring post',level:95,x:983,y:733,perch:[986,735],glow:'#feb1ee',
   // An opaline scallop with a living pearl
   art:mirror([
    '........kk','.....kkkpp','...kkwpkpw','..kwpkwpkp','.kpkwpkwkp','.kpwkrpkpk','..krprkkkk','.kkkrkwwww','kppkkwtkww','krpkwwtkww',
    '.krrktpwwp','..kppktttt','..krppkkkk','...krrpppp','....kkrrrr','......kkkk'])},
- {id:'tango',name:'Tango',region:'Philly',home:'East boardwalk',level:96,x:1572,y:710,glow:'#ff9173',
+ {id:'tango',name:'Tango',region:'Philly',home:'Riverside bench',level:96,x:1539,y:685,perch:[1514,704],glow:'#ff9173',
   // A ribbon-finned lantern fish
   art:mirror([
    '.........k','........ky','...kk...kw','..kyrk...k','.kyrrk.kkk','.kororkryy','..krrokoyw','...krkroww','..krrkwkww','.koyrkwkww',
@@ -116,7 +117,7 @@ export const friends = [
   art:mirror([
    '...k..k...','.k.kwktk..','.ktktktk..','..ktttk..k','...kkbkkky','..kkktkwww','.kttwkwtww','..kkwwwwyy','....ktwkww','....kbwkww',
    '...kbtpwwt','..ktwbtwww','..kkktbttw','....kttbyy','....kwtkkk','.....kk...'])},
- {id:'nova',name:'Nova',region:'New Year',home:'Fireworks',level:100,x:941,y:691,glow:'#ffda62',
+ {id:'nova',name:'Nova',region:'New Year',home:'Bridge lamp',level:100,x:89,y:639,perch:[65,636],glow:'#ffda62',
   // Midnight phoenix, gold streamers and ruby star
   art:mirror([
    '.........k','k..k....ky','kykk...kyw','kwyk.kkkyr','kyrkkvykyy','kyrvvvvyww','.kyrvvwkwy','k.kyrvwkwo','kykkvvpwwy',
@@ -135,8 +136,8 @@ export function chooseFriend(id:FriendId|null){
  persist()
 }
 
-export function findFriend(id:FriendId){
- return friends.find(f=>f.id===id)!
+export function findFriend<T extends FriendId>(id:T){
+ return friends.find((f):f is Extract<Friend,{id:T}>=>f.id===id)!
 }
 export function discover(id:FriendId){
  if(save.found.includes(id))return false
@@ -163,30 +164,22 @@ export class Companions {
  constructor(private scene:Phaser.Scene, garden:boolean, private open:(bag:Bag)=>void,walk:(to:Friend)=>void){
   for(const friend of friends){
    if(garden?friend.region!=='Malvern':friend.region!=='Baltimore'&&friend.region!=='Philly')continue
-   if(save.found.includes(friend.id))continue
-   const {x,y}=friend
-   const star=scene.add.graphics().setPosition(x,y-12).setDepth(1)
+   if(!('perch' in friend)||save.found.includes(friend.id))continue
+   const [x,y]=friend.perch
+   const star=scene.add.graphics().setDepth(1.1)
    const wild=scene.add.graphics().setPosition(x,y).setDepth(1)
-   wild.fillStyle(0x30212b,.42).fillEllipse(0,1,22,5)
-   pixels(friend,(a,b,hex)=>wild.fillStyle(parseInt(hex.slice(1),16)).fillRect(a-10,b-17,1,1))
-   wild.setScale(1.35)
-   scene.tweens.add({targets:wild,y:y-4,yoyo:true,repeat:-1,duration:660+x%250})
-   star.setPosition(x+12,y-24).setScale(.85)
+   wild.fillStyle(0x30212b,.32).fillEllipse(0,0,17,4)
+   pixels(friend,(a,b,hex)=>wild.fillStyle(parseInt(hex.slice(1),16)).fillRect(a-10,b-16,1,1))
+   const flying=friend.id==='wisp'||friend.id==='marina'||friend.id==='zephyr'
+   if(flying)scene.tweens.add({targets:wild,y:y-2,yoyo:true,repeat:-1,duration:960+x%250,ease:'Sine.InOut'})
+   // One small, staggered glint. Leave the larger sparkles for the photographs.
    const color=parseInt(friend.glow.slice(1),16)
-   star.fillStyle(color,.22).fillCircle(0,0,13).fillStyle(color,.38).fillCircle(0,0,8)
-   for(const [a,b,r] of [[0,0,8],[-10,6,3],[9,-7,3]]){
-    for(let j=-r;j<=r;j++){
-     const w=Math.floor((1-Math.abs(j)/r)**3*r)
-     star.fillStyle(0x673845,.8).fillRect(a-w-1,b+j,2*w+3,2)
-    }
-    for(let j=-r;j<=r;j++){
-     const w=Math.floor((1-Math.abs(j)/r)**3*r)
-     star.fillStyle(0xfffbe2).fillRect(a-w,b+j,2*w+1,1)
-    }
-   }
-   star.fillStyle(color).fillRect(-2,-2,5,5).fillStyle(0xffffff).fillRect(-1,-1,3,3)
-   scene.tweens.add({targets:star,y:y-30,alpha:.68,duration:840,repeat:-1,yoyo:true})
-   const hit=scene.add.zone(x,y-10,42,44).setInteractive({useHandCursor:true})
+   star.setPosition(x+10,y-16)
+   star.fillStyle(color,.24).fillCircle(0,0,6)
+   star.fillStyle(0xfff6b9).fillRect(-1,-5,2,10).fillRect(-4,-1,8,2)
+   star.fillStyle(0xffffff).fillRect(-1,-2,2,4)
+   scene.tweens.add({targets:star,alpha:.12,duration:1200+x%570,delay:x%830,repeat:-1,yoyo:true,ease:'Sine.InOut'})
+   const hit=scene.add.zone(x,y-9,40,38).setInteractive({useHandCursor:true})
    hit.on('pointerdown',()=>walk(friend))
    star.once('destroy',()=>{scene.tweens.killTweensOf(wild);wild.destroy();hit.destroy()})
    this.spots.set(friend,star)
@@ -202,7 +195,7 @@ export class Companions {
  }
  update(x:number,y:number,time:number,dt:number){
   for(const [friend,star] of this.spots){
-   if(Math.hypot(friend.x-x,friend.y-y)>(friend.id==='ripple'?13:21))continue
+   if(Math.hypot(friend.x-x,friend.y-y)>11)continue
    this.scene.tweens.killTweensOf(star)
    star.destroy()
    this.spots.delete(friend)
