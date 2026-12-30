@@ -26,12 +26,15 @@ export default function Finale({leave}:{leave:()=>void}){
  const [intro,title]=useState(true)
  const [page,setPage]=useState(-1)
  const frameBox=useRef<HTMLDivElement>(null)
- const dialog=useRef({page:-1,manual:false,shift:0})
+ const dialog=useRef({page:-1,manual:false,shift:0,lastLine:0,finish:false})
  function advance(){
   const note=dialog.current
   if(note.page<0)return
-  note.manual=true;note.page=(note.page+1)%message.length
-  setPage(note.page);click()
+  click()
+  if(note.page===message.length-1){note.finish=true;return}
+  note.manual=true
+  note.page++
+  setPage(note.page)
  }
  const state=useRef({x:173,y:639,goal:null as null|{x:number,y:number,album:boolean},keys:new Set<string>(),paused:false})
  useEffect(()=>{
@@ -50,7 +53,7 @@ export default function Finale({leave}:{leave:()=>void}){
  }
  useEffect(()=>{
   const bg=new Image(),ctx=canvas.current!.getContext('2d')!,s=state.current
-  const cast={adam:new Image(),cara:new Image(),dir:0,gift:false}
+  const cast={formal:new Image(),dir:0,gift:false,ending:0}
   let active=true
   let frame=0,last=0,t=0,still=0,alpha=0
   const held=(a:string,b:string)=>Number(s.keys.has(a)||s.keys.has(b))
@@ -76,16 +79,26 @@ export default function Finale({leave}:{leave:()=>void}){
     s.goal={x:s.x>720?800:640,y:639,album:false}
    }
    still=!moving&&Math.abs(s.x-720)<115?still+dt:0
-   alpha=clamp(alpha+dt*(still>.35?1.4:-2),0,1)
-   const small=canvas.current!.clientWidth<800
    const note=dialog.current
+   // Allow a full reading of the last line. Tapping it advances immediately.
+   if(!still){
+    note.finish=false
+    note.lastLine=0
+   }else if(note.page===message.length-1&&alpha===1){
+    note.lastLine+=dt
+    if(note.lastLine>=6)note.finish=true
+   }
+   cast.ending=note.finish?cast.ending+dt:Math.max(0,Math.min(1.9,cast.ending)-2.8*dt)
+   const reading=still>.35&&!note.finish&&cast.ending===0
+   alpha=clamp(alpha+dt*(reading?1.4:note.finish?-1.15:-2),0,1)
+   const small=canvas.current!.clientWidth<800
    const shift=lift(alpha,small)
    if(note.shift!==shift){
     note.shift=shift
     frameBox.current?.style.setProperty('--pan',(-100*shift/720)+'%')
    }
    if(!alpha)note.manual=false
-   const next=alpha===0?-1:note.manual||still===0?note.page:pageAt(still)
+   const next=alpha===0?-1:note.manual||!reading?note.page:pageAt(still)
    if(next!==note.page){note.page=next;setPage(next)}
    if(alpha===1&&!save.found.includes('nova')&&discover('nova')){
     cast.gift=true
@@ -99,10 +112,9 @@ export default function Finale({leave}:{leave:()=>void}){
   }
   const clear=()=>s.keys.clear()
   window.addEventListener('blur',clear)
-  cast.adam.src='./assets/adam-trail.png'
-  cast.cara.src='./assets/cara-looks.png'
+  cast.formal.src='./assets/evening.png'
   bg.src='./assets/goldnight.png'
-  Promise.all([bg.decode(),cast.adam.decode(),cast.cara.decode()]).then(()=>{
+  Promise.all([bg.decode(),cast.formal.decode()]).then(()=>{
    if(active)frame=requestAnimationFrame(draw)
   }).catch(()=>{if(active)loadError(true)})
   return ()=>{active=false;cancelAnimationFrame(frame);window.removeEventListener('blur',clear)}
@@ -135,9 +147,13 @@ export default function Finale({leave}:{leave:()=>void}){
  function walk(x:number,y:number){
   const s=state.current
   s.keys.clear()
-  if(Math.abs(x-s.x)<33&&y>=s.y-129&&y<=s.y+5){backpack('bag');return}
+  if(Math.abs(x-s.x)<35&&y>=s.y-151&&y<=s.y+5){backpack('bag');return}
   if(x>=1025&&y>=446&&y<=645)s.goal={x:1089,y:660,album:true}
-  else if(Math.abs(x-720)<60)s.goal={x:s.x>720?800:640,y:639,album:false}
+  else if(Math.abs(x-720)<60){
+   dialog.current.finish=false
+   dialog.current.lastLine=0
+   s.goal={x:s.x>720?800:640,y:639,album:false}
+  }
   else s.goal={x:clamp(x,88,1190),y:clamp(y,633,697),album:false}
  }
  return <main className="night">
