@@ -2,7 +2,7 @@ export type Departure='Baltimore'|'Philadelphia'|'Acadia'
 export type Route=Departure|'dock'|'up'|'down'
 export const mountain=(r:Route)=>r==='up'||r==='down'
 export const byWater=(route:Route)=>route==='Acadia'||route==='dock'
-export const duration=(route:Route)=>mountain(route)?22:byWater(route)?18:13
+export const duration=(route:Route)=>route==='up'?17:route==='down'?22:byWater(route)?18:13
 export const endpoints:Record<Route,[string,string]>={
  Baltimore:['Philadelphia','Baltimore'],Philadelphia:['Baltimore','Philadelphia'],
  Acadia:['Baltimore','Outside Boston'],dock:['Outside Boston','Baltimore'],
