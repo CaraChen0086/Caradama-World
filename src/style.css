@@ -6,6 +6,7 @@ button{cursor:pointer;font:inherit;color:inherit}
 .title:before,.atlas:before{content:'';position:absolute;inset:-4%;background:center/cover var(--cover);filter:blur(24px) brightness(.63);z-index:-1}
 .painting{position:relative;width:min(100vw,calc(100dvh * 1672 / 941));aspect-ratio:1672/941}
 .painting img{width:100%;display:block}
+.painting canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .painting button{position:absolute;left:38%;width:24.4%;top:78.5%;height:10%;transform:translateY(0);border:none;background:transparent;border-radius:8px}
 .painting button:hover,.painting button:focus-visible{box-shadow:0 0 24px #fff6a5,inset 0 0 14px #fff8ad;outline:3px solid ivory}
 .painting button:active{background:#68350635}

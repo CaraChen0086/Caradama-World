@@ -1,8 +1,9 @@
+import TitleArt from './TitleArt'
 import Backpack from './Backpack'
 import Meeting from './Meeting'
 import {discover,type Bag} from './game/companions'
 import {Photo,Album} from './Photo'
-import {autumnDays,springPhotos,cover,shared,customCover} from './library'
+import {autumnDays,springPhotos,shared,customCover} from './library'
 import Ride from './Ride'
 import type {Departure as Route} from './game/ride'
 import Finale from './Finale'
@@ -115,7 +116,7 @@ export default function App(){
  {!travel&&(!playing&&!save.mute&&save.music>0?
  <button key="unlock" className="place titleMusic" onClick={start}>♫ Play music</button>:
  <button key="volume" className="place titleMusic" aria-label="Audio settings" onClick={()=>show(true)}>{save.mute||!save.music?'♫ Off':'♫'}</button>)}
- <div className={customCover?"painting":"painting sample"}><img src={cover} alt="The Story of Us"/><button disabled={!!travel} aria-label="Start Adventure" onClick={()=>{start();fly('map')}}>{!customCover&&'Start Adventure'}</button></div>
+ <div className={customCover?"painting":"painting sample"}><TitleArt/><button disabled={!!travel} aria-label="Start Adventure" onClick={()=>{start();fly('map')}}>{!customCover&&'Start Adventure'}</button></div>
  </main>:screen==='map'?<main className="atlas">
  <h1>Our Journey</h1>
  <div className="island" style={balt&&travel==='game'?{transformOrigin:'50% 52%'}:undefined}>
