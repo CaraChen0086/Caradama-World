@@ -2,6 +2,7 @@ type Profile={
  malvern:{id:string,date:string,title:string}[]
  autumn:Record<string,[string,string,string]>
  finale:string[]
+ meetings?:{home:string,summit:string}
 }
 type Day={date:string,events:string[],photos:string[]}
 type Book={profile:Profile,cover:string,spring:Record<string,string[]>,fall:Day[]}

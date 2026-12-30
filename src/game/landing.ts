@@ -56,7 +56,7 @@ export function drawLanding(c:CanvasRenderingContext2D,bg:CanvasImageSource,adam
   if(dir<0)c.scale(-1,1)
   const row=dir?3:1
   const col=dir?[0,1,0,2][Math.floor(t*9)%4]:0
-  c.drawImage(adam,32*col,32*row,32,32,-48,-90+(dir?0:Math.round(Math.sin(t*3))),96,96)
+  c.drawImage(adam,96*col,96*row,96,96,-48,-90+(dir?0:Math.round(Math.sin(t*3))),96,96)
   c.restore()
  }
  panel(c,'Outside Boston',640,62)

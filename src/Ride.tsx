@@ -6,8 +6,8 @@ import {useEffect,useRef,useState} from 'react'
 import {byWater,mountain,encounterPoint,duration,drawRide,type Route,type Departure,endpoints} from './game/ride'
 
 type Phase=Route|'Boston'|'summit'
-type Props={route:Departure,done:()=>void,reading:boolean,showDay:(date:string)=>void,bag:(id:Bag)=>void}
-export default function Ride({route,done,reading,showDay,bag}:Props){
+type Props={route:Departure,talk:()=>void,done:()=>void,reading:boolean,showDay:(date:string)=>void,bag:(id:Bag)=>void}
+export default function Ride({route,talk,done,reading,showDay,bag}:Props){
  const canvas=useRef<HTMLCanvasElement>(null)
  const [phase,set]=useState<Phase>(route)
  const stopped=phase==='summit'
@@ -29,7 +29,7 @@ export default function Ride({route,done,reading,showDay,bag}:Props){
  visible.current=false
  if(phase==='Boston')return
  const leg=phase==='summit'?'up':phase
- const sky=new Image(),adam=new Image()
+ const sky=new Image(),adam=new Image(),cara=new Image()
  const pen=canvas.current!.getContext('2d')!
  let id=0,elapsed=0,last=0,active=true
  const finish=()=>{
@@ -48,7 +48,7 @@ export default function Ride({route,done,reading,showDay,bag}:Props){
  if(latest.current.reading&&!stopped){last=time;id=requestAnimationFrame(step);return}
  if(last&&!document.hidden)elapsed+=Math.min(.12,(time-last)/1000)
  last=time
- drawRide(pen,sky,adam,leg,stopped?duration(leg):elapsed)
+ drawRide(pen,sky,adam,leg,stopped?duration(leg):elapsed,cara)
  if(stopped)return
  const point=save.found.includes(friend.id)?null:encounterPoint(leg,elapsed)
  visible.current=!!point
@@ -64,8 +64,9 @@ export default function Ride({route,done,reading,showDay,bag}:Props){
  }
  fail(false)
  sky.src=mountain(leg)?'./assets/beehive.png':byWater(leg)?'./assets/river.png':'./assets/drive.png'
- adam.src='./assets/adam-walk.png'
- Promise.all([sky.decode(),adam.decode()]).then(()=>{if(active)id=requestAnimationFrame(step)}).catch(()=>{if(active)fail(true)})
+ adam.src='./assets/adam-trail.png'
+ if(stopped)cara.src='./assets/cara-looks.png'
+ Promise.all([sky.decode(),adam.decode(),stopped?cara.decode():null]).then(()=>{if(active)id=requestAnimationFrame(step)}).catch(()=>{if(active)fail(true)})
  return ()=>{active=false;cancelAnimationFrame(id)}
  },[phase,stopped])
  useEffect(()=>{
@@ -75,11 +76,11 @@ export default function Ride({route,done,reading,showDay,bag}:Props){
  if(phase==='Boston')return
  if(!stopped&&visible.current&&e.code==='KeyE'){e.preventDefault();collect();return}
  if(e.key==='Escape'&&!stopped)skip.current()
- if(stopped&&e.code==='KeyE')set('down')
+ if(stopped&&(e.code==='KeyE'||e.code==='Space'&&!(e.target instanceof HTMLButtonElement))){e.preventDefault();talk()}
  }
  window.addEventListener('keydown',key)
  return ()=>window.removeEventListener('keydown',key)
- },[reading,stopped,phase])
+ },[reading,stopped,phase,talk])
  if(phase==='Boston')return <Landing returning={returning.current} reading={reading} visit={stop=>{
   if(stop==='photos')showDay('2025-10-17')
   else set(stop)
@@ -90,11 +91,13 @@ export default function Ride({route,done,reading,showDay,bag}:Props){
  {!stopped&&!save.found.includes(friend.id)&&<button key={'spot-'+phase} hidden ref={target} className="rideFriend" aria-label={'Collect '+friend.name} onPointerDown={e=>{if(e.button===0)collect()}} onClick={collect}>
  <Portrait friend={friend}/><span>✦　E · Collect</span>
  </button>}
+ {stopped&&<button aria-label="Talk to Cara on the summit" className="sceneHit summitCara" onClick={talk}>♥</button>}
  {stopped&&<button aria-label="Ride goat down"  className="goatTarget peak" onClick={()=>set('down')}>✦</button>}
  </div>
  {failed?<button className="back" onClick={done}>Return to town</button>:stopped?
  <div className="trailActions">
  <button onClick={()=>showDay('2025-10-18')}>Oct 18 · Photos</button>
+ <button onClick={talk}>Talk to Cara · E</button>
  <button onClick={()=>set('down')}>Ride down to Boston ↓</button>
  </div>:<button className="back" onClick={()=>skip.current()}>Skip ›</button>}
  </section>

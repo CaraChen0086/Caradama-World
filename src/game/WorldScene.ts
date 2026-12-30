@@ -13,6 +13,13 @@ export class WorldScene extends Phaser.Scene {
  private adam!:Phaser.GameObjects.Sprite
  private keys!:Record<string,Phaser.Input.Keyboard.Key>
  private facing=1
+ private visiting=false
+ private meetCara(){
+  this.path=[];this.visiting=false;this.blocked=true;this.facing=3
+  this.adam.setFlipX(false).setFrame(9)
+  this.input.keyboard?.resetKeys()
+  this.talk()
+ }
  
  private carZone?:Phaser.GameObjects.Zone
  private port?:ReturnType<typeof harbor>
@@ -47,6 +54,7 @@ export class WorldScene extends Phaser.Scene {
  }
  private walkTo(point:{x:number,y:number}){
   if(this.blocked||this.trip)return
+  this.visiting=false
   this.path=routeTo(this.adam,point,this.balt?autumnWalk:walkable)
  }
  private enterNewYear(){
@@ -72,7 +80,7 @@ export class WorldScene extends Phaser.Scene {
  else cam.startFollow(this.adam,true,.14,.14).centerOn(this.adam.x,this.adam.y)
  }
  blocked=false
- constructor(private open:(m:Memory)=>void,private hint:(s:string)=>void,private activeMemories:Memory[]=memories,private balt=false,private ride:(route:Route)=>void=()=>{},private midnight:()=>void=()=>{},private bag:(id:Bag)=>void=()=>{}){
+ constructor(private open:(m:Memory)=>void,private hint:(s:string)=>void,private activeMemories:Memory[]=memories,private balt=false,private ride:(route:Route)=>void=()=>{},private midnight:()=>void=()=>{},private bag:(id:Bag)=>void=()=>{},private talk:()=>void=()=>{}){
  super('world')
  // The book beside the sofa opens the same album as the desk frame.
  const frame=activeMemories.find(m=>m.area==='adam'&&m.date==='2025-03-16')
@@ -84,9 +92,10 @@ export class WorldScene extends Phaser.Scene {
  this.load.spritesheet('town','./assets/town.png',{frameWidth:768,frameHeight:512})
  this.load.spritesheet('rooms','./assets/rooms.png',{frameWidth:768,frameHeight:1024})
  this.load.image('paths','./assets/paths.png')
+ this.load.spritesheet('cara','./assets/cara-looks.png',{frameWidth:144,frameHeight:256})
  this.load.image('home','./assets/home.png')
  }
- this.load.spritesheet('adam','./assets/adam-walk.png',{frameWidth:32,frameHeight:32})
+ this.load.spritesheet('adam','./assets/adam-trail.png',{frameWidth:96,frameHeight:96})
  
  }
  create(){
@@ -162,10 +171,22 @@ export class WorldScene extends Phaser.Scene {
  }
  boardwalk(this,this.balt)
  this.adam=this.add.sprite(this.balt?388:860,this.balt?567:gardenY,'adam',3).setOrigin(.5,.94).setDepth(2)
- if(this.balt)this.adam.setScale(1.36)
+ this.adam.setScale(this.balt ? .58 : .51)
+ if(!this.balt){
+  const cara=this.add.image(1625,405,'cara',0).setOrigin(.5,.96).setScale(.16).setFlipX(true).setDepth(1.7)
+  const heart=this.add.text(1625,354,'♥',{fontSize:'13px',color:'#ff8997',stroke:'#6a2e27',strokeThickness:2}).setOrigin(.5).setDepth(2)
+  this.tweens.add({targets:heart,y:350,duration:1100,ease:'Sine.InOut',repeat:-1,yoyo:true})
+  const visit=()=>{
+   if(this.blocked||this.trip)return
+   this.walkTo({x:1591,y:407})
+   this.visiting=true
+  }
+  cara.setInteractive({useHandCursor:true}).on('pointerdown',visit)
+  heart.setInteractive({useHandCursor:true}).on('pointerdown',visit)
+ }
  const openBag=(id:Bag)=>{
   if(this.blocked||this.trip)return
-  if(id==='bag')this.path=[]
+  if(id==='bag'){this.path=[];this.visiting=false}
   this.blocked=true
   this.input.keyboard?.resetKeys()
   this.bag(id)
@@ -209,12 +230,12 @@ export class WorldScene extends Phaser.Scene {
  if(this.blocked||this.trip)return
  const k=this.keys,p=this.adam
  if(Phaser.Input.Keyboard.JustDown(k.B)){
-  this.path=[];this.blocked=true;this.input.keyboard?.resetKeys();this.bag('bag');return
+  this.path=[];this.visiting=false;this.blocked=true;this.input.keyboard?.resetKeys();this.bag('bag');return
  }
  if(Phaser.Input.Keyboard.JustDown(k.M))this.toggleMap()
  let dx=+(k.RIGHT.isDown||k.D.isDown)- +(k.LEFT.isDown||k.A.isDown)
  let dy=+(k.DOWN.isDown||k.S.isDown)- +(k.UP.isDown||k.W.isDown)
- if(dx||dy)this.path=[]
+ if(dx||dy){this.path=[];this.visiting=false}
  const target=this.path[0]
  if(target){dx=target.x-p.x;dy=target.y-p.y}
  const canWalk=this.balt?autumnWalk:walkable
@@ -224,7 +245,7 @@ export class WorldScene extends Phaser.Scene {
  if(target&&step===1)this.path.shift()
  if(dx||dy)this.facing=dy<0?0:dy>0?1:dx<0?2:3
  p.setFlipX(this.facing===2).setFrame(this.facing*3+(dx||dy?[0,1,0,2][Math.floor(time/135)%4]:0))
- p.setOrigin(.5,.94+(!dx&&!dy&&time%2000<820?.03:0))
+ p.setOrigin(.5,.94+(!dx&&!dy&&time%2000<820 ? .012 : 0))
  if(this.port&&p.y>=697&&(p.x>=949)!==(this.district==='Philadelphia')){
   this.changeDistrict(p.x>=949)
  }
@@ -247,6 +268,11 @@ export class WorldScene extends Phaser.Scene {
  if(Phaser.Input.Keyboard.JustDown(k.E)||Phaser.Input.Keyboard.JustDown(k.SPACE))this.depart(route)
  return
  }
+ }
+ if(!this.balt&&distance(1625,405)<47){
+  if(this.near!=='Baby Cara'){this.hint('Baby Cara');this.near='Baby Cara'}
+  if((this.visiting&&!this.path.length)||Phaser.Input.Keyboard.JustDown(k.E)||Phaser.Input.Keyboard.JustDown(k.SPACE))this.meetCara()
+  return
  }
  const m=this.activeMemories.map(m=>({m,d:distance(m.coordinates.x,m.coordinates.y)})).sort((a,b)=>a.d-b.d).find(o=>o.d<36)?.m
  const label=m?.title||''

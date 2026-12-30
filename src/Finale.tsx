@@ -1,5 +1,5 @@
 import Backpack from './Backpack'
-import {discover,findFriend,type Bag} from './game/companions'
+import {discover,type Bag} from './game/companions'
 import {Album} from './Photo'
 import {autumnDays} from './library'
 import {newYearPhotos} from './game/harbor'
@@ -12,7 +12,7 @@ const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x))
 export default function Finale({leave}:{leave:()=>void}){
  const canvas=useRef<HTMLCanvasElement>(null)
  const [bag,showBag]=useState<Bag|null>(null)
- const nova=findFriend('nova')
+ const [giftSide,reveal]=useState<null|'left'|'right'>(null)
  function backpack(page:Bag|null){
   const s=state.current
   s.paused=!!page;s.goal=null;s.keys.clear()
@@ -22,6 +22,7 @@ export default function Finale({leave}:{leave:()=>void}){
  const [photos,setPhotos]=useState<string[]>([])
  const [zoom,enlarge]=useState(false)
  const [error,fail]=useState(false),[attempt,retry]=useState(0)
+ const [broken,loadError]=useState(false)
  const [intro,title]=useState(true)
  const [page,setPage]=useState(-1)
  const frameBox=useRef<HTMLDivElement>(null)
@@ -49,6 +50,8 @@ export default function Finale({leave}:{leave:()=>void}){
  }
  useEffect(()=>{
   const bg=new Image(),ctx=canvas.current!.getContext('2d')!,s=state.current
+  const cast={adam:new Image(),cara:new Image(),dir:0,gift:false}
+  let active=true
   let frame=0,last=0,t=0,still=0,alpha=0
   const held=(a:string,b:string)=>Number(s.keys.has(a)||s.keys.has(b))
   function draw(now:number){
@@ -67,10 +70,10 @@ export default function Finale({leave}:{leave:()=>void}){
     s.x=clamp(x+dx*step/dist,88,1190);s.y=clamp(y+dy*step/dist,633,697)
     if(t<6)title(false)
    }
-   if(!s.paused&&Math.hypot(s.x-nova.x,s.y-nova.y)<19&&discover(nova.id))backpack(nova.id)
+   cast.dir=Math.sign(s.x-x)
    const moving=x!==s.x||y!==s.y
-   if(!moving&&!s.paused&&!s.goal&&!s.keys.size&&Math.abs(s.x-720)<57){
-    s.goal={x:s.x>720?783:657,y:639,album:false}
+   if(!moving&&!s.paused&&!s.goal&&!s.keys.size&&Math.abs(s.x-720)<79){
+    s.goal={x:s.x>720?800:640,y:639,album:false}
    }
    still=!moving&&Math.abs(s.x-720)<115?still+dt:0
    alpha=clamp(alpha+dt*(still>.35?1.4:-2),0,1)
@@ -84,14 +87,25 @@ export default function Finale({leave}:{leave:()=>void}){
    if(!alpha)note.manual=false
    const next=alpha===0?-1:note.manual||still===0?note.page:pageAt(still)
    if(next!==note.page){note.page=next;setPage(next)}
-   paint(ctx,bg,t,s.x,s.y,moving,still,alpha,Math.max(0,next),small)
+   if(alpha===1&&!save.found.includes('nova')&&discover('nova')){
+    cast.gift=true
+    reveal(s.x<720?'right':'left')
+   }else if(next<0&&cast.gift){
+    cast.gift=false
+    reveal(null)
+   }
+   paint(ctx,bg,t,s.x,s.y,moving,still,alpha,Math.max(0,next),small,cast)
    frame=requestAnimationFrame(draw)
   }
   const clear=()=>s.keys.clear()
   window.addEventListener('blur',clear)
-  bg.onload=()=>{frame=requestAnimationFrame(draw)}
+  cast.adam.src='./assets/adam-trail.png'
+  cast.cara.src='./assets/cara-looks.png'
   bg.src='./assets/goldnight.png'
-  return ()=>{bg.onload=null;cancelAnimationFrame(frame);window.removeEventListener('blur',clear)}
+  Promise.all([bg.decode(),cast.adam.decode(),cast.cara.decode()]).then(()=>{
+   if(active)frame=requestAnimationFrame(draw)
+  }).catch(()=>{if(active)loadError(true)})
+  return ()=>{active=false;cancelAnimationFrame(frame);window.removeEventListener('blur',clear)}
  },[])
  useEffect(()=>{mix('midnight',zoom)},[zoom])
  useEffect(()=>{
@@ -121,9 +135,9 @@ export default function Finale({leave}:{leave:()=>void}){
  function walk(x:number,y:number){
   const s=state.current
   s.keys.clear()
-  if(Math.abs(x-s.x)<33&&y>=s.y-97&&y<=s.y+5){backpack('bag');return}
+  if(Math.abs(x-s.x)<33&&y>=s.y-129&&y<=s.y+5){backpack('bag');return}
   if(x>=1025&&y>=446&&y<=645)s.goal={x:1089,y:660,album:true}
-  else if(Math.abs(x-720)<60)s.goal={x:s.x>720?783:657,y:639,album:false}
+  else if(Math.abs(x-720)<60)s.goal={x:s.x>720?800:640,y:639,album:false}
   else s.goal={x:clamp(x,88,1190),y:clamp(y,633,697),album:false}
  }
  return <main className="night">
@@ -132,10 +146,8 @@ export default function Finale({leave}:{leave:()=>void}){
   const r=e.currentTarget.getBoundingClientRect()
   walk((e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height+dialog.current.shift)
  }} aria-label="Walk with the arrow keys or tap the waterfront. Visit Cara or the sparkling bench."/>
- {!save.found.includes(nova.id)&&page<0&&<button className="sceneHit nova" aria-label="Visit the fireworks companion" onClick={()=>{
-  const s=state.current
-  s.keys.clear();s.goal={x:nova.x,y:nova.y,album:false}
- }}/>}
+ {broken&&<button className="help" onClick={()=>location.reload()}>Reload the waterfront</button>}
+ {giftSide&&save.follow!=='nova'&&<button className={'sceneHit nova '+giftSide} aria-label="Nova joined your backpack" onClick={()=>backpack('nova')}/>}
  <button className="sceneHit bench"  aria-label="December 31 photos" onClick={()=>walk(1135,553)}/>
  <button className="sceneHit cara" aria-label="Stand beside Cara" onClick={()=>walk(720,639)}/>
  {page>=0&&<button className="sceneHit readNote" aria-label="Next line" onClick={advance}/>}

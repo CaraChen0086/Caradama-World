@@ -65,7 +65,7 @@ export function turtle(c:Pen,x:number,y:number,t:number,reverse:boolean,angle:nu
  '...syyyyyyys...','..syfffyfffys..','..syfyyyyyfys..','..syfyvvvyfys..','..syfyvvvyfys..','..syffyyyffys..','..syyyfyyyyys..','...sfyyyyyfs...','..svfsssssfvs..','..ss...s...ss..'
  ],-8)
  c.restore();c.restore()
- if(rider)c.drawImage(adam,0,reverse?32:0,32,32,Math.round(x)-36,Math.round(y)-42+Math.round(2*Math.sin(t*4)),72,72)
+ if(rider)c.drawImage(adam,0,reverse?96:0,96,96,Math.round(x)-36,Math.round(y)-42+Math.round(2*Math.sin(t*4)),72,72)
 }
 // River center in artwork pixels, sampled every 100 pixels downriver.
 const bends=[443,540,570,443,325,266,261,309,397,469,512,459,313,269,319,445,519,488,407]
@@ -135,13 +135,13 @@ export function goat(c:Pen,adam:CanvasImageSource,x:number,y:number,t:number,lef
  ],-20)
  c.restore()
  if(rider){
- c.drawImage(adam,0,96,32,24,-13,-30,22,17)
+ c.drawImage(adam,0,288,96,72,-13,-30,22,17)
  c.fillStyle='#38414b';c.fillRect(-3,-15,6,3);c.fillRect(1,-13,3,4)
  c.fillStyle='#352423';c.fillRect(1,-10,5,2)
  }
  c.restore()
 }
-export function drawRide(c:Pen,bg:CanvasImageSource,adam:CanvasImageSource,route:Route,t:number){
+export function drawRide(c:Pen,bg:CanvasImageSource,adam:CanvasImageSource,route:Route,t:number,cara?:CanvasImageSource){
  const water=byWater(route),reverse=route==='Baltimore'||route==='dock'||route==='down'
  const p=Math.min(1,t/duration(route)),q=reverse?1-p:p
  c.imageSmoothingEnabled=false
@@ -151,8 +151,13 @@ export function drawRide(c:Pen,bg:CanvasImageSource,adam:CanvasImageSource,route
  const offset=Math.max(-1840,Math.min(0,427-y*1280/887))
  c.drawImage(bg,0,Math.round(offset),1280,2560)
  const px=x*1280/887,py=offset+y*1280/887
- goat(c,adam,px,py,t,reverse?!left:left,!stopped,!stopped)
- if(stopped)c.drawImage(adam,0,0,32,32,px-144,py-78,88,88)
+ if(stopped){
+  goat(c,adam,766,430,t,true,false,false)
+  c.save();c.translate(622,461);c.scale(-1,1)
+  c.drawImage(adam,0,288,96,96,-75,-141,150,150)
+  c.restore()
+  if(cara)c.drawImage(cara,144,0,144,256,493,342,70,124)
+ }else goat(c,adam,px,py,t,reverse?!left:left,true,true)
  }else if(water){
  const y=1660-1010*q,x=channel(y)+90*Math.max(0,(q-.91)/.09)**2
  const angle=Math.atan((channel(y-8)-channel(y+8))/16)

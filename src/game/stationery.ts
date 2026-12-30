@@ -58,7 +58,7 @@ function pixelHeart(c:Pen,x:number,y:number){
   for(let k=0;k<row.length;k++)if(row[k]==='x')c.fillRect(x+k*2,y+j*2,2,2)
  })
 }
-export function stationery(c:Pen,t:number,alpha:number,page:number,small:boolean){
+export function stationery(c:Pen,t:number,alpha:number,page:number,small:boolean,quote?:string){
  const w=small?1216:902,h=small?204:142
  const x=(1280-w)/2,y=720-h-14
  c.save()
@@ -93,17 +93,17 @@ export function stationery(c:Pen,t:number,alpha:number,page:number,small:boolean
  c.textAlign='center'
  c.fillStyle='#43211c'
  if(small){
-  const line=message[page]
+  const line=quote??message[page]
   const cut=line.lastIndexOf(', ')
   const lines=line.length>42&&cut>0?[line.slice(0,cut+1),line.slice(cut+2)]:[line]
   c.font='bold 48px Georgia'
   lines.forEach((line,i)=>c.fillText(line,w/2,110+54*i-27*(lines.length-1),w-160))
  }else{
   c.font='bold 27px Georgia'
-  c.fillText(message[page],w/2,76,w-170)
+  c.fillText(quote??message[page],w/2,76,w-170)
  }
  const dotY=h-(small?37:34)
- for(let i=0;i<message.length;i++){
+ for(let i=0;!quote&&i<message.length;i++){
   const cx=w/2+(i-1)*(small?44:27)
   c.beginPath();c.arc(cx,dotY,small?10:7,0,2*Math.PI)
   c.fillStyle=i===page?'#d95b67':'#e4c596';c.fill()

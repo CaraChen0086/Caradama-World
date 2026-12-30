@@ -1,92 +1,36 @@
 import {save} from '../audio'
 import {findFriend,drawPixels} from './companions'
-import {lift,stationery,pageAt} from './stationery'
+import {lift,stationery} from './stationery'
 import {glint,promptAt} from './glint'
 // The promenade is drawn at a fixed resolution so each sprite pixel stays square.
 type Pen=CanvasRenderingContext2D
-const colors:Record<string,string>={
- k:'#1c152d',h:'#302036',a:'#51354a',b:'#713e32',c:'#ad6038',s:'#ffca9f',t:'#e9977a',
- p:'#f4828d',w:'#fff4db',g:'#c6bfd0',l:'#82768d',r:'#a33c2e',o:'#dc6341',d:'#592436',y:'#ffe293'
-}
-const cara=[
- '......kkkkkkkk......',
- '....kkhhhhhhhhkk....',
- '...khhaahhhhhhhh k...',
- '..khhaahhhahhhhhh k..',
- '..khahhhhhsahhhhhk..',
- '.khhhhhhhssthhhhh hk.',
- '.khhhhshsssshshhhhk.',
- '.khhhsshsssshsshhhk.',
- '.khhssssssssssssh hk.',
- '.khskkkssssskkkshhk.',
- '.khsskkssssskksshhk.',
- '.khstppssssspptshhk.',
- '.khhtsssppssssthhhk.',
- '.khhhkttsssstkhhhhk.',
- '.khhhhgwwwwgghhhhhk.',
- 'khhhhwwgwwggwwhhhhhk',
- 'khhhgw wwgwwgwwghhhhk',
- 'khhhgw wwgwwgwwghhhhk',
- 'khhgkw wwgwwgwwgkhhhk',
- 'khhwkwgggggggwgkwhhk',
- '.kgwkw wwgwwgwwgkwgk.',
- '.kgwkw wwgwwgwwgkwgk.',
- '.kggkwgggggggwgkggk.',
- '..ktkw wwgwwgwwgktk..',
- '..kkkggggggggggkkk..',
- '....kkkkkkkkkkkk....'
-]
-const adam=[
- '......kkk..kkk......',
- '....kkccckkbbbk.....',
- '...kcbccbbbcbbkkk...',
- '..kbcbbbccbbbcbbbk..',
- '..kbbbhbbbhbbbbcbk..',
- '.kcbbhbbbhhbcbbbhhk.',
- '.kbbhhbhbthhbhbbhhk.',
- '..khhtshsssshhsshhk.',
- '..khstsssssssssshhk.',
- '..ksskkksssskkksskk.',
- '..ksskksssssskkssk..',
- '..kstppsssssspptsk..',
- '...ktssssppsssstk...',
- '...kdkttsssstkddk...',
- '..kordwggwwggdr o k...',
- '..koodrwgggwrdoork..',
- '.kroordowgwodroorrk.',
- '.krrkroodgd oorkorrk.',
- '.korkrooogooorkoork.',
- '.korkrrrrdrrrrkrork.',
- '.korkrooogooorkoork.',
- '.krrkrooogooorkrrrk.',
- '.kddkrrrrdrrrrkdddk.',
- '..ktkrooogooorktk...',
- '..kkkddddddddddkk...',
- '....kkkkkkkkkkkk....'
-]
-function person(c:Pen,x:number,y:number,girl:boolean,t:number,walk:boolean){
- const step=walk?Math.round(Math.sin(9*t)*2):0
+type Cast={adam:CanvasImageSource,cara:CanvasImageSource,dir:number,gift:boolean}
+function couple(c:Pen,cast:Cast,x:number,y:number,t:number,walk:boolean,opacity:number){
+ const moving=walk&&cast.dir!==0
+ const bob=Math.round(1.2*Math.sin(t*2))
+ const frame=moving?[0,1,0,2][Math.floor(t*9)%4]:0
+ const ax=Math.round(x)
+ const bend=Math.max(0,1-Math.abs(x-720)/73)
+ const ay=Math.round(Math.max(y,633+65*bend)*(1-opacity)+639*opacity)
  c.save()
- c.translate(Math.round(x),Math.round(y));c.scale(3,3)
- c.fillStyle='#150f2fa1';c.beginPath();c.ellipse(0,0,13,2,0,0,Math.PI*2);c.fill()
- for(const side of [-1,1]){
- const leg=side*(3+step)-2
- c.fillStyle=colors.k;c.fillRect(leg,-9,5,9)
- c.fillStyle=girl?colors.l:'#3e3850';c.fillRect(leg+1,-8,3,5)
- c.fillStyle=colors.k;c.fillRect(leg+(girl?-1:0),-2,6,2)
- c.fillStyle=girl?colors.w:colors.c;c.fillRect(leg+1,-2,3,1)
- }
- const bob=(walk?Math.abs(step)===2:Math.sin(t*2+(girl?1:0))>.7)?1:0
- ;(girl?cara:adam).forEach((line,j)=>{
- const row=line.split(' ').join('')
- for(let i=0;i<row.length;i++){
- if(row[i]==='.')continue
- const blink=j>=9&&j<=10&&(t+(girl?1.5:0))%4<.13
- c.fillStyle=girl&&row[i]==='w'?'#ffabb4':girl&&row[i]==='g'?'#d36379':colors[blink&&row[i]==='k'&&i>3&&i<16?'s':row[i]]
- c.fillRect(i-10,j-32+bob,1,1)
- }
- })
+ c.translate(720,639)
+ if(x<720)c.scale(-1,1)
+ c.drawImage(cast.cara,288,0,144,256,-33,-111+bob,66,116)
  c.restore()
+ c.save()
+ c.translate(ax,ay)
+ if(moving&&cast.dir<0)c.scale(-1,1)
+ c.drawImage(cast.adam,frame*96,moving?288:96,96,96,-68,-129+(moving?0:bob),138,138)
+ c.restore()
+ if(cast.gift&&opacity>0&&save.follow!=='nova'){
+  c.save()
+  c.globalAlpha=opacity
+  const gx=x<720?787:653
+  const gy=612+4*Math.sin(t*3)
+  drawPixels(c,findFriend('nova'),gx,gy,2)
+  c.translate(gx+19,gy-36);c.scale(.4,.4);glint(c,0,0,t)
+  c.restore()
+ }
 }
 const bursts=[
  [320,208,118,0],[924,164,135,1],[636,142,91,2],[200,132,87,3],[784,235,114,0],[473,172,134,2],[1080,200,96,1]
@@ -122,7 +66,7 @@ function firework(c:Pen,x:number,y:number,r:number,color:string,t:number,heart:b
  }
  c.restore()
 }
-export function paint(c:Pen,bg:HTMLImageElement,t:number,x:number,y:number,walk:boolean,together:number,opacity:number,page=pageAt(together),small=false){
+export function paint(c:Pen,bg:HTMLImageElement,t:number,x:number,y:number,walk:boolean,together:number,opacity:number,page:number,small:boolean,cast:Cast){
  c.imageSmoothingEnabled=false
  const shift=lift(opacity,small)
  c.save();c.translate(0,-shift)
@@ -148,33 +92,17 @@ export function paint(c:Pen,bg:HTMLImageElement,t:number,x:number,y:number,walk:
  if(together>0)firework(c,640,190,146,'#ff879a',together%4,true)
  c.restore()
  glint(c,1135,553,t)
- const nova=findFriend('nova')
- if(!save.found.includes(nova.id)){
-  const [nx,ny]=nova.perch
-  const wave=1.5*Math.sin(t*2.1)
-  c.save()
-  c.globalAlpha=1-opacity
-  const glow=c.createRadialGradient(nx,ny-17,3,nx,ny-17,35)
-  glow.addColorStop(0,'#ffda7066');glow.addColorStop(1,'#ff9c2400')
-  c.fillStyle=glow;c.fillRect(nx-57,ny-82,114,114)
-  drawPixels(c,nova,nx,ny+wave,2)
-  c.translate(nx+18,ny-35);c.scale(.36,.36);glint(c,0,0,t)
-  c.restore()
- }
  if(x>1010)promptAt(c,1135,487,'E  ·  Photos')
  if(save.follow&&save.found.includes(save.follow)){
   const buddy=findFriend(save.follow)
   if(buddy){
    const left=x<720
-   const px=x+(left?-57:57)
+   const px=x+(left?-70:70)
    drawPixels(c,buddy,px,y*(1-opacity)+639*opacity+3*Math.sin(3*t),2,!left)
   }
  }
- person(c,720,639,true,t,false)
- // Walk around Cara, leaving room to stand shoulder to shoulder on either side.
- const bend=Math.max(0,1-Math.abs(x-720)/61)
- person(c,x,Math.max(y,633+65*bend)*(1-opacity)+639*opacity,false,t,walk)
- c.fillStyle='#fff0b0';c.font='bold 30px Georgia';c.textAlign='center';c.fillText('♫',720,524+4*Math.sin(t*2))
+ couple(c,cast,x,y,t,walk,opacity)
+ c.fillStyle='#fff0b0';c.font='bold 30px Georgia';c.textAlign='center';c.fillText('♫',720,511+4*Math.sin(t*2))
  c.restore()
  if(opacity>0)stationery(c,t,opacity,page,small)
 }

@@ -62,7 +62,7 @@ export default function Landing({returning,reading,visit}:Props){
   }
   const up=(e:KeyboardEvent)=>keys.delete(e.code)
   window.addEventListener('keydown',key);window.addEventListener('keyup',up);window.addEventListener('blur',clear)
-  bg.src='./assets/cabin.png';adam.src='./assets/adam-walk.png'
+  bg.src='./assets/cabin.png';adam.src='./assets/adam-trail.png'
   Promise.all([bg.decode(),adam.decode()]).then(()=>{if(active){ready=true;id=requestAnimationFrame(draw)}}).catch(()=>{if(active)fail(true)})
   return ()=>{active=false;cancelAnimationFrame(id);window.removeEventListener('keydown',key);window.removeEventListener('keyup',up);window.removeEventListener('blur',clear)}
  },[returning])

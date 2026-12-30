@@ -38,7 +38,7 @@ for(const name of readdirSync(base,{recursive:true})){
   const txt=data.toString()
   assert(!txt.includes('127.0.0.1:518'))
   for(const m of txt.matchAll(/assets\/[a-z\-]+\.png/g))assert(existsSync(join(base,m[0])),m[0])
-  for(const line of lib.profile.finale)if(line&&txt.includes(line))throw Error('Unsealed story')
+  for(const line of [...lib.profile.finale,...Object.values(lib.profile.meetings??{})])if(line&&txt.includes(line))throw Error('Unsealed story')
  }
 }
 console.log('Invitation check passed, verified',count,'protected photos and asset references.')

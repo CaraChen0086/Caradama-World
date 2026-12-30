@@ -13,4 +13,5 @@ outputs/
 src/data/malvern.json
 src/data/autumn.json
 src/data/finale.json
+src/data/meetings.json
 public/assets/title.png

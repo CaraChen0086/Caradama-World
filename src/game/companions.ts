@@ -117,16 +117,40 @@ export const friends = [
   art:mirror([
    '...k..k...','.k.kwktk..','.ktktktk..','..ktttk..k','...kkbkkky','..kkktkwww','.kttwkwtww','..kkwwwwyy','....ktwkww','....kbwkww',
    '...kbtpwwt','..ktwbtwww','..kkktbttw','....kttbyy','....kwtkkk','.....kk...'])},
- {id:'nova',name:'Nova',region:'New Year',home:'Bridge lamp',level:100,x:89,y:639,perch:[65,636],glow:'#ffda62',
+ {id:'nova',name:'Nova',region:'New Year',home:'Baby Cara',level:100,x:720,y:639,glow:'#ffda62',
   // Midnight phoenix, gold streamers and ruby star
   art:mirror([
    '.........k','k..k....ky','kykk...kyw','kwyk.kkkyr','kyrkkvykyy','kyrvvvvyww','.kyrvvwkwy','k.kyrvwkwo','kykkvvpwwy',
-   'krypvvryyw','.kryyvyyry','..kkkrykyr','....kyvkyy','...kyvkkkv','...kkk.kyv','.......kk.'])}
+   'krypvvryyw','.kryyvyyry','..kkkrykyr','....kyvkyy','...kyvkkkv','...kkk.kyv','.......kk.'])},
+ {id:'eevee',name:'Eevee',region:'Malvern',home:'Cara’s sofa',level:97,x:1625,y:405,glow:'#fff4d1',
+  // Silver coat and cream ruff, based on the little companion from Adam's sheet.
+  art:[
+   '.kk.............kk..',
+   '.kik..........kkiik.',
+   '.kink........kinik..',
+   '..knnk......kinnk...',
+   '..kinik.kkkkinnk....',
+   '...kiikiiiwiiik..kk.',
+   '....kiiiiwiiiikkkwwk',
+   '...kiiiiiiiiiikwwwik',
+   '...kiwkkiiiwkkikwiik',
+   '...kiinkiiinkkikiiik',
+   '....kpiiikiiipkiiik.',
+   '....kkwwwwwwwkkikk..',
+   '....kwiwwwwwwiik....',
+   '.....kkwiwwiikk.....',
+   '.....kikkikkik......',
+   '.....kk.kk.kk.......']},
+ {id:'aster',name:'Aster',region:'On the road',home:'Beehive peak',level:99,x:528,y:461,glow:'#fface2',
+  // Alpine hare with snow-white ear tips and a little mountain flower.
+  art:mirror([
+   '....kk....','...kwwk...','...kwppk..','...kwppk..','....kwpk..','....kvkkk.',
+   '..kwkwyykk','..kwwyppyw','.kwtwkwwww','.kwwwwkwkw','.kwppwkkww','..kwwwtwwr','...ktwwwww','..kwwktvvv','..ktwkkkkk','...kkk....'])}
 ] as const
 export type Friend=typeof friends[number]
 export type FriendId=Friend['id']
 export type Bag='bag'|FriendId
-const palette:Record<string,string>={k:'#412739',w:'#fffbea',p:'#ffa2bd',r:'#dc517e',t:'#8cebe3',b:'#419ccc',v:'#5659a3',o:'#da783b',y:'#ffcf55',a:'#965134',g:'#62943d',l:'#b3ee68'}
+const palette:Record<string,string>={i:'#d0c9c5',n:'#756575',k:'#412739',w:'#fffbea',p:'#ffa2bd',r:'#dc517e',t:'#8cebe3',b:'#419ccc',v:'#5659a3',o:'#da783b',y:'#ffcf55',a:'#965134',g:'#62943d',l:'#b3ee68'}
 export function pixels(friend:Friend,paint:(x:number,y:number,hex:string)=>void){
  friend.art.forEach((row,y)=>[...row].forEach((p,x)=>{if(palette[p])paint(x,y,palette[p])}))
 }

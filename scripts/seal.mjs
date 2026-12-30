@@ -21,6 +21,7 @@ const pack=(bytes,name=randomBytes(16).toString('hex'))=>{
 const profile={
  malvern:read('src/data/malvern.json').map(({id,date,title})=>({id,date,title})),
  autumn:read('src/data/autumn.json'),
+ meetings:read('src/data/meetings.json'),
  finale:read('src/data/finale.json')
 }
 const allowed=new Set(profile.malvern.map(m=>m.date))
@@ -42,7 +43,7 @@ for(const day of [...Object.keys(profile.autumn),'12-31']){
 }
 const cover=pack(readFileSync('public/assets/title.png'))
 pack(Buffer.from(JSON.stringify({profile,cover,spring,fall})),'index')
-for(const art of ['adam-walk','autumn','beehive','cabin','drive','goldnight','home','island','mainland','paths','river','rooms','town']){
+for(const art of ['adam-trail','cara-looks','autumn','beehive','cabin','drive','goldnight','home','island','mainland','paths','river','rooms','town']){
  copyFileSync('public/assets/'+art+'.png',join(dest,'assets',art+'.png'))
 }
 writeFileSync(join(dest,'.nojekyll'),'')
