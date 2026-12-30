@@ -1,19 +1,32 @@
+import {Portrait} from './Backpack'
+import {discover,findFriend,type Bag} from './game/companions'
+import {save} from './audio'
 import Landing from './Landing'
 import {useEffect,useRef,useState} from 'react'
-import {byWater,mountain,duration,drawRide,type Route,type Departure,endpoints} from './game/ride'
+import {byWater,mountain,encounterPoint,duration,drawRide,type Route,type Departure,endpoints} from './game/ride'
 
 type Phase=Route|'Boston'|'summit'
-type Props={route:Departure,done:()=>void,reading:boolean,showDay:(date:string)=>void}
-export default function Ride({route,done,reading,showDay}:Props){
+type Props={route:Departure,done:()=>void,reading:boolean,showDay:(date:string)=>void,bag:(id:Bag)=>void}
+export default function Ride({route,done,reading,showDay,bag}:Props){
  const canvas=useRef<HTMLCanvasElement>(null)
  const [phase,set]=useState<Phase>(route)
  const stopped=phase==='summit'
+ const target=useRef<HTMLButtonElement>(null)
+ const friend=findFriend(phase==='Boston'||stopped||mountain(phase)?'summit':byWater(phase)?'lagoon':'flare')
+ const visible=useRef(false)
+ function collect(){
+  if(reading||!visible.current||!discover(friend.id))return
+  visible.current=false
+  if(target.current)target.current.hidden=true
+  bag(friend.id)
+ }
  const returning=useRef(false)
  const [failed,fail]=useState(false)
- const latest=useRef({done,showDay})
- latest.current={done,showDay}
+ const latest=useRef({done,showDay,reading})
+ latest.current={done,showDay,reading}
  const skip=useRef(()=>{})
  useEffect(()=>{
+ visible.current=false
  if(phase==='Boston')return
  const leg=phase==='summit'?'up':phase
  const sky=new Image(),adam=new Image()
@@ -32,10 +45,20 @@ export default function Ride({route,done,reading,showDay}:Props){
  skip.current=finish
  const step=(time:number)=>{
  if(!active)return
+ if(latest.current.reading&&!stopped){last=time;id=requestAnimationFrame(step);return}
  if(last&&!document.hidden)elapsed+=Math.min(.12,(time-last)/1000)
  last=time
  drawRide(pen,sky,adam,leg,stopped?duration(leg):elapsed)
  if(stopped)return
+ const point=save.found.includes(friend.id)?null:encounterPoint(leg,elapsed)
+ visible.current=!!point
+ if(target.current){
+  target.current.hidden=!point
+  if(point){
+   target.current.style.left='clamp(48px,'+point.x/12.8+'%,100% - 48px)'
+   target.current.style.top=point.y/7.2+'%'
+  }
+ }
  if(elapsed>=duration(leg))finish()
  else id=requestAnimationFrame(step)
  }
@@ -46,9 +69,11 @@ export default function Ride({route,done,reading,showDay}:Props){
  return ()=>{active=false;cancelAnimationFrame(id)}
  },[phase,stopped])
  useEffect(()=>{
- if(phase==='Boston')return
  function key(e:KeyboardEvent){
  if(reading||e.repeat)return
+ if(e.code==='KeyB'){bag('bag');return}
+ if(phase==='Boston')return
+ if(!stopped&&visible.current&&e.code==='KeyE'){e.preventDefault();collect();return}
  if(e.key==='Escape'&&!stopped)skip.current()
  if(stopped&&e.code==='KeyE')set('down')
  }
@@ -62,7 +87,10 @@ export default function Ride({route,done,reading,showDay}:Props){
  return <section className="ride" aria-label={stopped?'Arcadia · The Beehive':endpoints[phase].join(' to ')}>
  <div className="routeFrame">
  <canvas key={phase} className="leg" width="1280" height="720" ref={canvas}/>
- {stopped&&<button aria-label="Ride goat down" className="goatTarget peak" onClick={()=>set('down')}>✦</button>}
+ {!stopped&&!save.found.includes(friend.id)&&<button key={'spot-'+phase} hidden ref={target} className="rideFriend" aria-label={'Collect '+friend.name} onPointerDown={e=>{if(e.button===0)collect()}} onClick={collect}>
+ <Portrait friend={friend}/><span>✦　E · Collect</span>
+ </button>}
+ {stopped&&<button aria-label="Ride goat down"  className="goatTarget peak" onClick={()=>set('down')}>✦</button>}
  </div>
  {failed?<button className="back" onClick={done}>Return to town</button>:stopped?
  <div className="trailActions">

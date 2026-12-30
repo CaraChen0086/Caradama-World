@@ -1,3 +1,4 @@
+import {boardwalk} from './pier'
 import {Companions,type Bag} from './companions'
 import type {Departure as Route} from './ride'
 import {harbor,canWalk as autumnWalk} from './harbor'
@@ -19,6 +20,7 @@ export class WorldScene extends Phaser.Scene {
  private district:'Baltimore'|'Philadelphia'='Baltimore'
  private depart(route:Route){
  if(this.blocked||this.trip)return
+ this.path=[]
  this.trip=route
  this.near=''
  this.hint('')
@@ -26,20 +28,26 @@ export class WorldScene extends Phaser.Scene {
  }
  land(){
  if(!this.trip||!this.port)return
- const {car,carLabel}=this.port
  const dest=this.trip
  this.trip=null
- this.district=dest==='Acadia'?'Baltimore':dest
+ this.changeDistrict(dest==='Philadelphia')
  const east=this.district==='Philadelphia'
- const cx=east?1004:875
- this.carZone?.setPosition(cx,558)
- car.setPosition(cx,572).setScale(east?-1:1,1)
- carLabel.setPosition(cx,540).setText(east?'← Baltimore':'Philly →')
-
  this.adam.setPosition(east?1070:dest==='Acadia'?847:790,east?598:dest==='Acadia'?516:574)
  this.input.keyboard?.resetKeys()
  this.overview=false
  this.resize()
+ }
+ private changeDistrict(east:boolean){
+ if(!this.port)return
+ this.district=east?'Philadelphia':'Baltimore'
+ const cx=east?1004:875
+ this.carZone?.setPosition(cx,558)
+ this.port.car.setPosition(cx,572).setScale(east?-1:1,1)
+ this.port.carLabel.setPosition(cx,540).setText(east?'← Baltimore':'Philly →')
+ }
+ private walkTo(point:{x:number,y:number}){
+  if(this.blocked||this.trip)return
+  this.path=routeTo(this.adam,point,this.balt?autumnWalk:walkable)
  }
  private enterNewYear(){
  if(this.blocked||this.trip||this.district!=='Philadelphia')return
@@ -54,9 +62,11 @@ export class WorldScene extends Phaser.Scene {
  const fit=Math.min(this.scale.width/width,this.scale.height/height)
  cam.setZoom(this.overview?fit:Math.max(1.1,Math.min(this.scale.width/900,this.scale.height/490),this.scale.width/width,this.scale.height/height))
  if(this.balt){
- const [left,top,w,h]=this.overview?[0,0,width,height]:this.district==='Baltimore'?[0,302,958,560]:[956,302,764,560]
- cam.setBounds(left,top,w,h)
- if(!this.overview)cam.setZoom(Math.max(this.scale.width/w,this.scale.height/h,1.12))
+ if(this.overview)cam.setBounds(0,0,width,height)
+ else{
+  cam.setBounds(0,302,width,560)
+  cam.setZoom(Math.max(this.scale.width/890,this.scale.height/560,1.12))
+ }
  }
  if(this.overview)cam.stopFollow().centerOn(width/2,height/2)
  else cam.startFollow(this.adam,true,.14,.14).centerOn(this.adam.x,this.adam.y)
@@ -82,6 +92,11 @@ export class WorldScene extends Phaser.Scene {
  create(){
  this.scale.on('resize',this.resize)
  this.drawTown()
+ this.input.on('pointerdown',(pointer:Phaser.Input.Pointer,hits:unknown[])=>{
+  if(hits.length)return
+  const {x,y}=this.cameras.main.getWorldPoint(pointer.x,pointer.y)
+  if((this.balt?autumnWalk:walkable)(x,y))this.walkTo({x,y})
+ })
  this.keys=this.input.keyboard!.addKeys('W,A,S,D,LEFT,RIGHT,UP,DOWN,E,SPACE,M,B') as typeof this.keys
  }
  private drawTown(){
@@ -145,18 +160,19 @@ export class WorldScene extends Phaser.Scene {
  sign(1071,712,'Airport ↓')
  this.activeMemories=this.activeMemories.map(m=>({...m,coordinates:{x:maps[m.area].x+m.coordinates.x,y:maps[m.area].y+m.coordinates.y}}))
  }
+ boardwalk(this,this.balt)
  this.adam=this.add.sprite(this.balt?388:860,this.balt?567:gardenY,'adam',3).setOrigin(.5,.94).setDepth(2)
  if(this.balt)this.adam.setScale(1.36)
  const openBag=(id:Bag)=>{
   if(this.blocked||this.trip)return
-  this.path=[]
+  if(id==='bag')this.path=[]
   this.blocked=true
   this.input.keyboard?.resetKeys()
   this.bag(id)
  }
  this.adam.setInteractive({useHandCursor:true}).on('pointerdown',()=>openBag('bag'))
  this.companions=new Companions(this,!this.balt,openBag,to=>{
-  if(!this.blocked&&!this.trip)this.path=routeTo(this.adam,to)
+  this.walkTo(to)
  })
  this.cameras.main.setBounds(0,0,width,height)
  this.resize()
@@ -209,6 +225,9 @@ export class WorldScene extends Phaser.Scene {
  if(dx||dy)this.facing=dy<0?0:dy>0?1:dx<0?2:3
  p.setFlipX(this.facing===2).setFrame(this.facing*3+(dx||dy?[0,1,0,2][Math.floor(time/135)%4]:0))
  p.setOrigin(.5,.94+(!dx&&!dy&&time%2000<820?.03:0))
+ if(this.port&&p.y>=697&&(p.x>=949)!==(this.district==='Philadelphia')){
+  this.changeDistrict(p.x>=949)
+ }
  this.companions?.update(p.x,p.y,time,dt)
  if(this.blocked)return
  const distance=(x:number,y:number)=>Math.hypot(x-p.x,y-p.y)

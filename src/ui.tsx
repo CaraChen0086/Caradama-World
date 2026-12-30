@@ -91,7 +91,7 @@ export default function App(){
  const escape=(e:KeyboardEvent)=>{
  if(e.key!=='Escape')return
  if(screen==='midnight')return
- if(route&&!memory)return
+ if(route&&!memory&&!bag)return
  if(travel)finish()
  else if(bag)closeBag()
  else if(settings)show(false)
@@ -124,10 +124,10 @@ export default function App(){
  <Photo src={m.photos[0]} alt=""/>{m.date.slice(5).replace('-','/')}</button>)}</nav>}
  {!shared&&balt&&ready&&!albums.length&&<a className="help" href="http://127.0.0.1:5189/" target="_blank" rel="noreferrer">{offline?'Photo service offline':'Add dates in Photo Manager ↗'}</a>}
  {!balt&&ready&&!hint&&!bag&&!memory&&<div className="instructions gardenHint">WASD / arrows to move　·　Click Adam or press B for backpack</div>}
- {balt&&ready&&albums.length>0&&!hint&&<div className="instructions">WASD / arrows to move　·　Click the car or turtle to travel</div>}
+ {balt&&ready&&albums.length>0&&!hint&&<div className="instructions gardenHint">Walk down the steps to the river　·　B for backpack</div>}
  {hint&&<div className="help">E / Space · {hint}</div>}
  </main>}
- {route&&<Ride route={route} done={finishRide} reading={!!memory} showDay={day=>{
+ {route&&<Ride route={route} done={finishRide} reading={!!memory||!!bag} bag={showBag} showDay={day=>{
  const m=albums.find(m=>m.date===day)
  if(m){index(0);setMemory(m)}
  }}/>}

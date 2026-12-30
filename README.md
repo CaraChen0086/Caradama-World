@@ -2,7 +2,9 @@
 
 A pixel-art travel game built with React, TypeScript, Vite and Phaser. Explore the towns, follow the river, climb the mountain and walk along the waterfront. Use arrows or WASD to move, E or Space to interact, M for the map, and Escape to return. Select a memory or a vehicle directly to visit it.
 
-In Malvern, walk up to a colored sparkle or click it to walk there. Click Adam or press B to open his backpack. Choose a companion to follow you in the towns, or select it again to hide it. Discoveries and the current choice are saved in this browser.
+Walk or tap to explore the piers in Malvern. The autumn waterfront links Baltimore and Philadelphia on foot. Take the steps behind the lamps to reach the lower boardwalk. The car still runs both ways.
+
+There are 15 original companions. Approach a glowing creature in town or on New Year’s Eve. During the drive, turtle crossing or mountain ride, tap a passing friend or press E when the prompt appears. Both directions offer the same encounter. Skipping a trip leaves any missed friend available for another visit. Click Adam or press B to open the backpack. Choose a friend to follow you in town and on New Year’s Eve, or select it again to hide it. Discoveries and the active choice are saved in this browser.
 
 ## Development
 

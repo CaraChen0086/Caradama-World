@@ -185,3 +185,21 @@ export function drawRide(c:Pen,bg:CanvasImageSource,adam:CanvasImageSource,route
  if(route==='up'||route==='Acadia')return
  c.fillStyle='rgba(14,27,37,'+Math.max(0,1-1.6*(duration(route)-t))+')';c.fillRect(0,0,1280,720)
 }
+
+// Place the encounter just ahead of the rider, following the same camera.
+export function encounterPoint(route:Route,t:number){
+ const p=t/duration(route)
+ if(p<.21||p>.84)return null
+ const reverse=route==='Baltimore'||route==='dock'||route==='down'
+ const q=reverse?1-p:p
+ const float=10*Math.sin(3*t)
+ if(byWater(route)){
+  const y=1660-1010*q
+  return {x:channel(y)*1280/887+120*Math.sin(t*.45),y:(reverse?513:206)+float}
+ }
+ if(mountain(route)){
+  const ahead=trailPoint(q+(reverse?-.024:.024))
+  return {x:Math.max(170,Math.min(1110,ahead.x*1280/887)),y:234+float}
+ }
+ return {x:118+q*1044+(reverse?-152:152),y:337+float}
+}

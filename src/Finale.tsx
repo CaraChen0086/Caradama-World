@@ -1,3 +1,5 @@
+import Backpack from './Backpack'
+import {discover,findFriend,type Bag} from './game/companions'
 import {Photo} from './Photo'
 import {autumnDays} from './library'
 import {newYearPhotos} from './game/harbor'
@@ -9,6 +11,13 @@ import {pageAt,message,lift} from './game/stationery'
 const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x))
 export default function Finale({leave}:{leave:()=>void}){
  const canvas=useRef<HTMLCanvasElement>(null)
+ const [bag,showBag]=useState<Bag|null>(null)
+ const nova=findFriend('nova')
+ function backpack(page:Bag|null){
+  const s=state.current
+  s.paused=!!page;s.goal=null;s.keys.clear()
+  showBag(page)
+ }
  const [muted,mute]=useState(save.mute)
  const [photos,setPhotos]=useState<string[]>([])
  const [photo,select]=useState(0),[zoom,enlarge]=useState(false)
@@ -58,6 +67,7 @@ export default function Finale({leave}:{leave:()=>void}){
      if(t<6)title(false)
     }
    }
+   if(!s.paused&&Math.hypot(s.x-nova.x,s.y-nova.y)<19&&discover(nova.id))backpack(nova.id)
    const moving=x!==s.x||y!==s.y
    if(!moving&&!s.paused&&!s.goal&&!s.keys.size&&Math.abs(s.x-720)<57){
     s.goal={x:s.x>720?783:657,y:639,album:false}
@@ -88,6 +98,11 @@ export default function Finale({leave}:{leave:()=>void}){
  useEffect(()=>{
   const s=state.current
   function key(e:KeyboardEvent){
+   if(bag){
+    if(e.key==='Escape'&&!e.repeat){e.preventDefault();backpack(null)}
+    return
+   }
+   if(!zoom&&e.code==='KeyB'&&!e.repeat){backpack('bag');return}
    if(e.key==='Escape'){e.preventDefault();if(!e.repeat){if(zoom)album(false);else leave()}return}
    if(zoom){
     if(!e.repeat&&['ArrowLeft','ArrowRight'].includes(e.code))turn(e.code==='ArrowLeft'?-1:1)
@@ -110,6 +125,7 @@ export default function Finale({leave}:{leave:()=>void}){
  function walk(x:number,y:number){
   const s=state.current
   s.keys.clear()
+  if(Math.abs(x-s.x)<33&&y>=s.y-97&&y<=s.y+5){backpack('bag');return}
   if(x>=1025&&y>=446&&y<=645)s.goal={x:1089,y:660,album:true}
   else if(Math.abs(x-720)<60)s.goal={x:s.x>720?783:657,y:639,album:false}
   else s.goal={x:clamp(x,88,1190),y:clamp(y,633,697),album:false}
@@ -120,7 +136,11 @@ export default function Finale({leave}:{leave:()=>void}){
   const r=e.currentTarget.getBoundingClientRect()
   walk((e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height+dialog.current.shift)
  }} aria-label="Walk with the arrow keys or tap the waterfront. Visit Cara or the sparkling bench."/>
- <button className="sceneHit bench" aria-label="December 31 photos" onClick={()=>walk(1135,553)}/>
+ {!save.found.includes(nova.id)&&page<0&&<button className="sceneHit nova" aria-label="Visit the fireworks companion" onClick={()=>{
+  const s=state.current
+  s.keys.clear();s.goal={x:nova.x,y:nova.y,album:false}
+ }}/>}
+ <button className="sceneHit bench"  aria-label="December 31 photos" onClick={()=>walk(1135,553)}/>
  <button className="sceneHit cara" aria-label="Stand beside Cara" onClick={()=>walk(720,639)}/>
  {page>=0&&<button className="sceneHit readNote" aria-label="Next line" onClick={advance}/>}
  <span className="spoken" aria-live="polite">{page>=0?'Baby Cara. '+message[page]:''}</span>
@@ -128,6 +148,7 @@ export default function Finale({leave}:{leave:()=>void}){
  <button className="back" onClick={leave}>‹ Our Journey</button>
  <button className="place" onClick={e=>{e.currentTarget.blur();start();save.mute=!save.mute;mute(save.mute);persist();mix('midnight',zoom)}}>{muted?'♫ Off':'♫ On'}</button>
  {intro&&<div className="chapter"><small>PHILADELPHIA　·　MIDNIGHT</small><h1>New Year</h1></div>}
+ {bag&&<Backpack page={bag} close={()=>backpack(null)}/>}
  {zoom&&<dialog className="story" ref={d=>{if(d&&!d.open)d.showModal()}} onCancel={e=>{e.preventDefault();album(false)}}>
  <button className="modal-close" onClick={()=>album(false)} aria-label="Close">×</button>
  <h2>December 31, 2025</h2><h3>New Year’s Eve</h3>

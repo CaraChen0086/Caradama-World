@@ -7,7 +7,7 @@ export const maps:Record<Area,Tile>={
  home:{x:460,y:0,frame:0,paths:[[48,255,630,480],[617,342,714,391],[112,472,623,507],[361,476,437,548]]},
  cara:{x:1320,y:0,frame:0,paths:[[114,165,285,221],[115,207,235,422],[65,302,186,446],[162,394,330,495],[265,411,340,446],[182,475,218,550]]},
  street:{x:0,y:596,frame:0,paths:[[25,160,425,186],[214,119,234,177],[177,176,218,256],[46,181,168,205],[119,198,168,243],[312,176,379,198],[367,188,421,239]]},
- river:{x:440,y:596,frame:2,paths:[[-25,138,426,162],[38,155,115,171],[180,154,212,253],[208,159,375,168],[125,124,143,151],[213,126,239,144]]},
+ river:{x:440,y:596,frame:2,paths:[[-25,138,426,162],[38,155,115,171],[180,154,212,253],[25,188,377,204],[27,236,375,256],[208,159,375,168],[125,124,143,151],[213,126,239,144]]},
  park:{x:880,y:596,frame:3,paths:[[-25,141,425,166],[116,111,142,159],[176,145,211,256],[61,184,187,230],[109,160,161,205],[215,138,331,152],[180,233,370,258],[365,150,390,252]]},
  shops:{x:1320,y:596,frame:1,paths:[[-25,160,380,184],[83,139,120,177],[198,139,232,180],[286,143,335,172],[170,175,207,258],[206,241,235,255]]}
 }
@@ -25,7 +25,7 @@ export function walkable(x:number,y:number){
 
 // Shortest walk to a sparkle, using the same collision map as keyboard movement.
 type Point={x:number,y:number}
-export function routeTo(start:Point,goal:Point){
+export function routeTo(start:Point,goal:Point,canEnter=walkable){
  const step=6
  const queue=[{x:start.x,y:start.y,parent:-1}]
  const visited=new Set<number>()
@@ -38,8 +38,8 @@ export function routeTo(start:Point,goal:Point){
   }
   for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
    const nx=x+u*step,ny=y+v*step,key=Math.round(ny)*width+Math.round(nx)
-   if(visited.has(key)||!walkable(nx,ny))continue
-   if(u&&v&&(!walkable(nx,y)||!walkable(x,ny)))continue
+   if(visited.has(key)||!canEnter(nx,ny))continue
+   if(u&&v&&(!canEnter(nx,y)||!canEnter(x,ny)))continue
    visited.add(key)
    queue.push({x:nx,y:ny,parent:i})
   }

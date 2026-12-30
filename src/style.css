@@ -139,3 +139,32 @@ dialog.backpack{padding:0;width:min(440px,91vw);background:radial-gradient(ellip
 .friendSlots svg,.friendSlots span{width:min(60px,17vw);height:48px;font:italic bold 36px/48px Georgia}
 .gardenHint{animation:fadeHint 6s forwards}
 @keyframes fadeHint{0%,76%{opacity:1}100%{opacity:0}}
+dialog.collection{width:min(640px,94vw)}
+.collection section{padding:24px 17px 18px}
+.collection h2{margin:5px 0 9px}
+.collection p{margin:10px auto;font-size:14px}
+.shelves{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0 auto 12px}
+.shelves button{background:transparent;border:1px solid transparent;box-shadow:none;padding:4px 7px;font:600 14px Georgia;color:#754220}
+.shelves button[aria-pressed=true],.shelves button[aria-pressed=true]:hover{color:#fff4ca;background:#754220}
+.collection .friendSlots{display:grid;grid-template-columns:repeat(5,1fr);padding:3px 5px 6px;gap:7px;max-height:49dvh;overflow-y:auto;scrollbar-color:#975a39 #fbe5bf}
+.collection .friendSlots button{padding:5px 1px;gap:3px;min-height:93px;font-size:14px}
+.collection .friendSlots button:disabled{font-size:12px;background:#ebd3a4;color:#714524;opacity:1}
+.collection .friendSlots span,.collection .friendSlots svg{display:block;width:50px;height:40px}
+.collection .friendSlots em{font-size:11px}
+.silhouette{filter:brightness(0) sepia(1);opacity:.23}
+.starBand{display:inline-block;border-block:1px solid #b37942;font:700 13px/2 monospace;letter-spacing:.45px;color:#8c4025;margin-bottom:5px}
+.discovery .friendGlow{position:relative;animation:friendPop .48s ease-out}
+.friendGlow::before,.friendGlow::after{content:'✦';position:absolute;left:7%;top:21%;color:#fff9c2;font-size:25px;text-shadow:0 1px 2px #ab5e19;animation:twinkling 1.5s infinite alternate}
+.friendGlow::after{left:auto;right:4%;top:55%;animation-delay:-.8s}
+@keyframes friendPop{0%{opacity:0;transform:translateY(12px) scale(.6)}72%{transform:translateY(-4px) scale(1.12)}}
+@keyframes twinkling{from{opacity:.45;transform:scale(.72)}to{opacity:1;transform:scale(1.09)}}
+@media(max-width:540px){.collection .friendSlots{grid-template-columns:repeat(3,1fr)}.collection section{padding-inline:7px}.shelves button{font-size:12px}}
+@media(max-height:530px){.collection section,.discovery section{padding:14px 12px}.collection .friendSlots{max-height:43dvh}.collection p{display:none}.collection section>button{margin-top:8px}.discovery .friendGlow{height:76px}.discovery .friendGlow svg{width:72px}.discovery h2,.discovery p{margin:4px auto}}
+.rideFriend{position:absolute;z-index:3;transform:translate(-50%,-50%);padding:0;border:0;background:none;width:clamp(90px,12vw,154px);cursor:pointer;color:#fff1bc;text-align:center;touch-action:manipulation}
+.rideFriend svg{width:54%;filter:drop-shadow(0 3px 0 #512c2e99) drop-shadow(0 0 12px #fff7b7);animation:friendPop .35s ease-out}
+.rideFriend span{display:block;margin:5px auto 0;width:max-content;padding:5px 9px;background:#462c2bea;border:2px solid #ffdf85;font:bold clamp(11px,1.25vw,20px) Georgia;box-shadow:0 2px #4a241d}
+.rideFriend:hover span{background:#873d25}
+.rideFriend::before,.rideFriend::after{content:'✦';position:absolute;left:12%;top:25%;font-size:clamp(16px,2.5vw,34px);color:#fff6b0;text-shadow:0 2px 3px #a04320;animation:twinkling .65s infinite alternate}
+.rideFriend::after{left:auto;right:13%;top:7%;animation-delay:-.52s}
+@media(prefers-reduced-motion:reduce){.rideFriend::before,.rideFriend::after,.rideFriend svg,.friendGlow,.friendGlow::before,.friendGlow::after{animation:none}}
+.night .nova{left:70%;top:calc(86% + var(--pan,0%));width:7.5%;height:12%}

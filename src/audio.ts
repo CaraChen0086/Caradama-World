@@ -34,6 +34,12 @@ function note(n:number,length:number,fx=false){
  g.gain.exponentialRampToValueAtTime(.0001,t+length)
  o.start();o.stop(t+length)
 }
+export function chime(){
+ if(ctx?.state!=='running'||save.mute)return
+ for(const [i,n] of [76,83,88,92].entries()){
+  window.setTimeout(()=>note(n,.45,true),i*85)
+ }
+}
 export function click(){note(79,.22,true)}
 export function start(){
  try{

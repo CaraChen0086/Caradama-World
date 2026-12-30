@@ -25,11 +25,11 @@ export function harborDays(days:Day[]):Memory[]{
  }).filter(m=>m.photos.length)
 }
 export function canWalk(x:number,y:number){
+ if(y>=697&&y<=721&&x>=41&&x<=1676)return true
  if(x>928&&x<970)return false
  return (x>45&&x<1685&&y>=508&&y<=615) ||
  (x>820&&x<876&&y>450&&y<=515) ||
- ((x>798&&x<895||x>1238&&x<1274)&&y>=609&&y<717) ||
- (x>67&&x<1665&&y>691&&y<722)
+ ((Math.abs(x-447)<=21||Math.abs(x-842)<=21||Math.abs(x-1254)<=21)&&y>=609&&y<715)
 }
 export function harbor(scene:Phaser.Scene){
  scene.add.image(0,0,'autumn').setOrigin(0).setDisplaySize(1720,862)

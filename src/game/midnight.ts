@@ -1,3 +1,5 @@
+import {save} from '../audio'
+import {findFriend,drawPixels} from './companions'
 import {lift,stationery,pageAt} from './stationery'
 import {glint,promptAt} from './glint'
 // The promenade is drawn at a fixed resolution so each sprite pixel stays square.
@@ -146,7 +148,28 @@ export function paint(c:Pen,bg:HTMLImageElement,t:number,x:number,y:number,walk:
  if(together>0)firework(c,640,190,146,'#ff879a',together%4,true)
  c.restore()
  glint(c,1135,553,t)
+ const nova=findFriend('nova')
+ if(!save.found.includes(nova.id)){
+  const {x:nx,y:ny}=nova
+  const wave=4*Math.sin(t*2.6)
+  c.save()
+  c.globalAlpha=1-opacity
+  const glow=c.createRadialGradient(nx,ny-25,3,nx,ny-25,57)
+  glow.addColorStop(0,'#ffda7099');glow.addColorStop(1,'#ff9c2400')
+  c.fillStyle=glow;c.fillRect(nx-57,ny-82,114,114)
+  drawPixels(c,nova,nx,ny-3+wave,3)
+  c.translate(nx+29,ny-52);c.scale(.64,.64);glint(c,0,0,t)
+  c.restore()
+ }
  if(x>1010)promptAt(c,1135,487,'E  ·  Photos')
+ if(save.follow&&save.found.includes(save.follow)){
+  const buddy=findFriend(save.follow)
+  if(buddy){
+   const left=x<720
+   const px=x+(left?-57:57)
+   drawPixels(c,buddy,px,y*(1-opacity)+639*opacity+3*Math.sin(3*t),2,!left)
+  }
+ }
  person(c,720,639,true,t,false)
  // Walk around Cara, leaving room to stand shoulder to shoulder on either side.
  const bend=Math.max(0,1-Math.abs(x-720)/61)
