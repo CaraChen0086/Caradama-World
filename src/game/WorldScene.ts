@@ -1,11 +1,14 @@
+import {Companions,type Bag} from './companions'
 import type {Departure as Route} from './ride'
 import {harbor,canWalk as autumnWalk} from './harbor'
 import {icons,palette} from './icons'
 import Phaser from 'phaser'
 import {memories, type Memory} from '../data/memories'
 
-import {maps,walkable,width,height,gardenY} from '../data/maps'
+import {maps,walkable,routeTo,width,height,gardenY} from '../data/maps'
 export class WorldScene extends Phaser.Scene {
+ private path:ReturnType<typeof routeTo>=[]
+ private companions?:Companions
  private adam!:Phaser.GameObjects.Sprite
  private keys!:Record<string,Phaser.Input.Keyboard.Key>
  private facing=1
@@ -59,7 +62,7 @@ export class WorldScene extends Phaser.Scene {
  else cam.startFollow(this.adam,true,.14,.14).centerOn(this.adam.x,this.adam.y)
  }
  blocked=false
- constructor(private open:(m:Memory)=>void,private hint:(s:string)=>void,private activeMemories:Memory[]=memories,private balt=false,private ride:(route:Route)=>void=()=>{},private midnight:()=>void=()=>{}){
+ constructor(private open:(m:Memory)=>void,private hint:(s:string)=>void,private activeMemories:Memory[]=memories,private balt=false,private ride:(route:Route)=>void=()=>{},private midnight:()=>void=()=>{},private bag:(id:Bag)=>void=()=>{}){
  super('world')
  // The book beside the sofa opens the same album as the desk frame.
  const frame=activeMemories.find(m=>m.area==='adam'&&m.date==='2025-03-16')
@@ -79,7 +82,7 @@ export class WorldScene extends Phaser.Scene {
  create(){
  this.scale.on('resize',this.resize)
  this.drawTown()
- this.keys=this.input.keyboard!.addKeys('W,A,S,D,LEFT,RIGHT,UP,DOWN,E,SPACE,M') as typeof this.keys
+ this.keys=this.input.keyboard!.addKeys('W,A,S,D,LEFT,RIGHT,UP,DOWN,E,SPACE,M,B') as typeof this.keys
  }
  private drawTown(){
  if(this.balt){
@@ -114,7 +117,7 @@ export class WorldScene extends Phaser.Scene {
  if((row*7+col*3)%5===0)ground.fillStyle(0xffcca5).fillRect(x,y-4,4,4)
  }
  }
- // One transparent paving layer keeps the stone courses continuous across junctions.
+ // Painted trails sit above the lawn and below the characters.
  this.add.image(0,0,'paths').setOrigin(0)
  const paving=this.add.graphics()
  for(const x of [400,1320]){
@@ -144,6 +147,17 @@ export class WorldScene extends Phaser.Scene {
  }
  this.adam=this.add.sprite(this.balt?388:860,this.balt?567:gardenY,'adam',3).setOrigin(.5,.94).setDepth(2)
  if(this.balt)this.adam.setScale(1.36)
+ const openBag=(id:Bag)=>{
+  if(this.blocked||this.trip)return
+  this.path=[]
+  this.blocked=true
+  this.input.keyboard?.resetKeys()
+  this.bag(id)
+ }
+ this.adam.setInteractive({useHandCursor:true}).on('pointerdown',()=>openBag('bag'))
+ this.companions=new Companions(this,!this.balt,openBag,to=>{
+  if(!this.blocked&&!this.trip)this.path=routeTo(this.adam,to)
+ })
  this.cameras.main.setBounds(0,0,width,height)
  this.resize()
  for(const m of this.activeMemories){
@@ -178,16 +192,25 @@ export class WorldScene extends Phaser.Scene {
  update(time:number,dt:number){
  if(this.blocked||this.trip)return
  const k=this.keys,p=this.adam
+ if(Phaser.Input.Keyboard.JustDown(k.B)){
+  this.path=[];this.blocked=true;this.input.keyboard?.resetKeys();this.bag('bag');return
+ }
  if(Phaser.Input.Keyboard.JustDown(k.M))this.toggleMap()
- const dx=+(k.RIGHT.isDown||k.D.isDown)- +(k.LEFT.isDown||k.A.isDown)
- const dy=+(k.DOWN.isDown||k.S.isDown)- +(k.UP.isDown||k.W.isDown)
+ let dx=+(k.RIGHT.isDown||k.D.isDown)- +(k.LEFT.isDown||k.A.isDown)
+ let dy=+(k.DOWN.isDown||k.S.isDown)- +(k.UP.isDown||k.W.isDown)
+ if(dx||dy)this.path=[]
+ const target=this.path[0]
+ if(target){dx=target.x-p.x;dy=target.y-p.y}
  const canWalk=this.balt?autumnWalk:walkable
- const step=Math.min(dt,50)*.148/(Math.hypot(dx,dy)||1)
+ const step=Math.min(target?1:Infinity,Math.min(dt,50)*.148/(Math.hypot(dx,dy)||1))
  if(canWalk(p.x+step*dx,p.y))p.x+=step*dx
  if(canWalk(p.x,p.y+step*dy))p.y+=step*dy
+ if(target&&step===1)this.path.shift()
  if(dx||dy)this.facing=dy<0?0:dy>0?1:dx<0?2:3
  p.setFlipX(this.facing===2).setFrame(this.facing*3+(dx||dy?[0,1,0,2][Math.floor(time/135)%4]:0))
  p.setOrigin(.5,.94+(!dx&&!dy&&time%2000<820?.03:0))
+ this.companions?.update(p.x,p.y,time,dt)
+ if(this.blocked)return
  const distance=(x:number,y:number)=>Math.hypot(x-p.x,y-p.y)
  if(this.port){
  const east=this.district==='Philadelphia'

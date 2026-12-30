@@ -4,7 +4,7 @@ type Tile={x:number,y:number,frame:number,paths:Rect[]}
 export const width=1720,height=862
 export const maps:Record<Area,Tile>={
  adam:{x:0,y:0,frame:1,paths:[[96,165,300,234],[102,205,228,433],[64,318,203,442],[171,413,320,490],[208,229,281,264],[182,475,218,550]]},
- home:{x:460,y:0,frame:0,paths:[[48,255,630,480],[382,476,418,548]]},
+ home:{x:460,y:0,frame:0,paths:[[48,255,630,480],[617,342,714,391],[112,472,623,507],[361,476,437,548]]},
  cara:{x:1320,y:0,frame:0,paths:[[114,165,285,221],[115,207,235,422],[65,302,186,446],[162,394,330,495],[265,411,340,446],[182,475,218,550]]},
  street:{x:0,y:596,frame:0,paths:[[25,160,425,186],[214,119,234,177],[177,176,218,256],[46,181,168,205],[119,198,168,243],[312,176,379,198],[367,188,421,239]]},
  river:{x:440,y:596,frame:2,paths:[[-25,138,426,162],[38,155,115,171],[180,154,212,253],[208,159,375,168],[125,124,143,151],[213,126,239,144]]},
@@ -21,4 +21,28 @@ for(const tile of Object.values(maps)){
 }
 export function walkable(x:number,y:number){
  return paths.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)
+}
+
+// Shortest walk to a sparkle, using the same collision map as keyboard movement.
+type Point={x:number,y:number}
+export function routeTo(start:Point,goal:Point){
+ const step=6
+ const queue=[{x:start.x,y:start.y,parent:-1}]
+ const visited=new Set<number>()
+ for(let i=0;i<queue.length;i++){
+  const {x,y}=queue[i]
+  if(Math.hypot(goal.x-x,goal.y-y)<9){
+   const path:Point[]=[]
+   for(let j=i;j>0;j=queue[j].parent)path.push(queue[j])
+   return path.reverse()
+  }
+  for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+   const nx=x+u*step,ny=y+v*step,key=Math.round(ny)*width+Math.round(nx)
+   if(visited.has(key)||!walkable(nx,ny))continue
+   if(u&&v&&(!walkable(nx,y)||!walkable(x,ny)))continue
+   visited.add(key)
+   queue.push({x:nx,y:ny,parent:i})
+  }
+ }
+ return []
 }

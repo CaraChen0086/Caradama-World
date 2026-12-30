@@ -1,3 +1,5 @@
+import Backpack from './Backpack'
+import type {Bag} from './game/companions'
 import {Photo} from './Photo'
 import {autumnDays,springPhotos,cover,shared,customCover} from './library'
 import Ride from './Ride'
@@ -18,6 +20,11 @@ export default function App(){
  const [memory,setMemory]=useState<Memory|null>(null)
  const [hint,setHint]=useState('')
  const [travel,fly]=useState<'map'|'game'|null>(null)
+ const [bag,showBag]=useState<Bag|null>(null)
+ function closeBag(){
+  scene.current?.input.keyboard?.resetKeys()
+  showBag(null)
+ }
  const [settings,show]=useState(false)
  const [ready,setReady]=useState(false)
  const [balt,selectBalt]=useState(false)
@@ -52,9 +59,9 @@ export default function App(){
  },[travel])
  useEffect(()=>{
  if(screen!=='midnight')mix(screen,!!memory)
- if(scene.current)scene.current.blocked=!!(settings||memory||travel)
+ if(scene.current)scene.current.blocked=!!(settings||memory||travel||bag)
  if(memory&&!save.seen.includes(memory.id)){save.seen.push(memory.id);persist()}
- },[screen,settings,memory,travel])
+ },[screen,settings,memory,travel,bag])
  const [status,message]=useState('')
  const date=memory?.date
  useEffect(()=>{
@@ -75,7 +82,7 @@ export default function App(){
  useEffect(()=>{
  if(screen!=='game'||!ready||!mount.current)return
  setHint('')
- const world=new WorldScene(setMemory,setHint,balt?albums.filter(m=>!atStop(m)):albums,balt,ride,()=>go('midnight'))
+ const world=new WorldScene(setMemory,setHint,balt?albums.filter(m=>!atStop(m)):albums,balt,ride,()=>go('midnight'),showBag)
  scene.current=world
  const game=new Phaser.Game({parent:mount.current,type:Phaser.AUTO,scene:world,pixelArt:true,roundPixels:true,scale:{mode:Phaser.Scale.RESIZE},backgroundColor:'#234535'})
  return ()=>{scene.current=null;game.destroy(true)}
@@ -86,13 +93,14 @@ export default function App(){
  if(screen==='midnight')return
  if(route&&!memory)return
  if(travel)finish()
+ else if(bag)closeBag()
  else if(settings)show(false)
  else if(memory)close()
  else go(screen==='game'?'map':'title')
  }
  window.addEventListener('keydown',escape)
  return ()=>window.removeEventListener('keydown',escape)
- },[screen,memory,travel,settings,route])
+ },[screen,memory,travel,settings,route,bag])
  function finishRide(){scene.current?.land();ride(null)}
  if(screen==='midnight')return <Finale leave={()=>go('map')}/>
  return <div onClickCapture={click} className={travel?'trip '+travel+'Trip':''}>
@@ -115,6 +123,7 @@ export default function App(){
  <button key={m.id} aria-label={m.date+' · '+m.photos.length+' photos'} onClick={()=>{index(0);setMemory(m)}}>
  <Photo src={m.photos[0]} alt=""/>{m.date.slice(5).replace('-','/')}</button>)}</nav>}
  {!shared&&balt&&ready&&!albums.length&&<a className="help" href="http://127.0.0.1:5189/" target="_blank" rel="noreferrer">{offline?'Photo service offline':'Add dates in Photo Manager ↗'}</a>}
+ {!balt&&ready&&!hint&&!bag&&!memory&&<div className="instructions gardenHint">WASD / arrows to move　·　Click Adam or press B for backpack</div>}
  {balt&&ready&&albums.length>0&&!hint&&<div className="instructions">WASD / arrows to move　·　Click the car or turtle to travel</div>}
  {hint&&<div className="help">E / Space · {hint}</div>}
  </main>}
@@ -124,6 +133,7 @@ export default function App(){
  }}/>}
  {screen!=='title'&&!travel&&!route&&<button className="place" aria-label="Audio settings" onClick={()=>show(true)}>{save.mute?'♫ ×':'♫'}</button>}
  {travel&&<div className="sky" style={{animationDuration:travel==='map'?'4s':'1.5s'}}><i/><i/><button autoFocus className="back" onClick={finish}>Skip ›</button></div>}
+ {bag&&<Backpack page={bag} close={closeBag}/>}
  {(memory||settings)&&<dialog ref={d=>{if(d&&!d.open)d.showModal()}} onCancel={e=>e.preventDefault()} className={balt&&memory?"story":""} aria-label={memory?.title||'Sound'}>
  <button autoFocus className="modal-close" aria-label="Close" onClick={()=>{show(false);close()}}>×</button>
  {memory?<><h2>{new Date(memory.date+'T12:00').toLocaleDateString('en-US',{dateStyle:'long'})}</h2>

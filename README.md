@@ -2,6 +2,8 @@
 
 A pixel-art travel game built with React, TypeScript, Vite and Phaser. Explore the towns, follow the river, climb the mountain and walk along the waterfront. Use arrows or WASD to move, E or Space to interact, M for the map, and Escape to return. Select a memory or a vehicle directly to visit it.
 
+In Malvern, walk up to a colored sparkle or click it to walk there. Click Adam or press B to open his backpack. Choose a companion to follow you in the towns, or select it again to hide it. Discoveries and the current choice are saved in this browser.
+
 ## Development
 
 Use Node.js 22 or newer. Run `npm ci` and `npm run dev`. The public checkout starts with sample data and substitute cover art. Run `npm run build` for a local production build. For local albums, run `npm run local` with Python 3 available. The managers run only on loopback. See [album setup](docs/MEMORY_CONTENT.md).

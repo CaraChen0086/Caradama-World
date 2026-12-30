@@ -1,5 +1,6 @@
+import type {FriendId} from './game/companions'
 const key='story-of-us-v1'
-export const save={version:1,music:35,effects:55,mute:false,seen:[] as string[]}
+export const save={version:1,music:35,effects:55,mute:false,seen:[] as string[],found:[] as FriendId[],follow:null as FriendId|null}
 try{Object.assign(save,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
 export function persist(){try{localStorage.setItem(key,JSON.stringify(save))}catch{}}
 let ctx:AudioContext,bus:GainNode,i=0
