@@ -1,0 +1,216 @@
+import type {Departure as Route} from './ride'
+import {harbor,canWalk as autumnWalk} from './harbor'
+import {icons,palette} from './icons'
+import Phaser from 'phaser'
+import {memories, type Memory} from '../data/memories'
+
+import {maps,walkable,width,height,gardenY} from '../data/maps'
+export class WorldScene extends Phaser.Scene {
+ private adam!:Phaser.GameObjects.Sprite
+ private keys!:Record<string,Phaser.Input.Keyboard.Key>
+ private facing=1
+ 
+ private carZone?:Phaser.GameObjects.Zone
+ private port?:ReturnType<typeof harbor>
+ private trip:Route|null=null
+ private district:'Baltimore'|'Philadelphia'='Baltimore'
+ private depart(route:Route){
+ if(this.blocked||this.trip)return
+ this.trip=route
+ this.near=''
+ this.hint('')
+ this.ride(route)
+ }
+ land(){
+ if(!this.trip||!this.port)return
+ const {car,carLabel}=this.port
+ const dest=this.trip
+ this.trip=null
+ this.district=dest==='Acadia'?'Baltimore':dest
+ const east=this.district==='Philadelphia'
+ const cx=east?1004:875
+ this.carZone?.setPosition(cx,558)
+ car.setPosition(cx,572).setScale(east?-1:1,1)
+ carLabel.setPosition(cx,540).setText(east?'← Baltimore':'Philly →')
+
+ this.adam.setPosition(east?1070:dest==='Acadia'?847:790,east?598:dest==='Acadia'?516:574)
+ this.input.keyboard?.resetKeys()
+ this.overview=false
+ this.resize()
+ }
+ private enterNewYear(){
+ if(this.blocked||this.trip||this.district!=='Philadelphia')return
+ this.blocked=true
+ this.midnight()
+ }
+ private near=''
+ private overview=false
+ toggleMap(){this.overview=!this.overview;this.resize()}
+ private resize=()=>{
+ const cam=this.cameras.main
+ const fit=Math.min(this.scale.width/width,this.scale.height/height)
+ cam.setZoom(this.overview?fit:Math.max(1.1,Math.min(this.scale.width/900,this.scale.height/490),this.scale.width/width,this.scale.height/height))
+ if(this.balt){
+ const [left,top,w,h]=this.overview?[0,0,width,height]:this.district==='Baltimore'?[0,302,958,560]:[956,302,764,560]
+ cam.setBounds(left,top,w,h)
+ if(!this.overview)cam.setZoom(Math.max(this.scale.width/w,this.scale.height/h,1.12))
+ }
+ if(this.overview)cam.stopFollow().centerOn(width/2,height/2)
+ else cam.startFollow(this.adam,true,.14,.14).centerOn(this.adam.x,this.adam.y)
+ }
+ blocked=false
+ constructor(private open:(m:Memory)=>void,private hint:(s:string)=>void,private activeMemories:Memory[]=memories,private balt=false,private ride:(route:Route)=>void=()=>{},private midnight:()=>void=()=>{}){
+ super('world')
+ // The book beside the sofa opens the same album as the desk frame.
+ const frame=activeMemories.find(m=>m.area==='adam'&&m.date==='2025-03-16')
+ if(frame)this.activeMemories=[...activeMemories,{...frame,title:'Photo album',icon:'painted',coordinates:{x:258,y:347}}]
+ }
+ preload(){
+ if(this.balt)this.load.image('autumn','./assets/autumn.png')
+ else{
+ this.load.spritesheet('town','./assets/town.png',{frameWidth:768,frameHeight:512})
+ this.load.spritesheet('rooms','./assets/rooms.png',{frameWidth:768,frameHeight:1024})
+ this.load.image('paths','./assets/paths.png')
+ this.load.image('home','./assets/home.png')
+ }
+ this.load.spritesheet('adam','./assets/adam-walk.png',{frameWidth:32,frameHeight:32})
+ 
+ }
+ create(){
+ this.scale.on('resize',this.resize)
+ this.drawTown()
+ this.keys=this.input.keyboard!.addKeys('W,A,S,D,LEFT,RIGHT,UP,DOWN,E,SPACE,M') as typeof this.keys
+ }
+ private drawTown(){
+ if(this.balt){
+ this.port=harbor(this)
+ const carZone=this.add.zone(875,558,104,74).setInteractive({useHandCursor:true})
+ const dock=this.add.zone(847,414,92,132).setInteractive({useHandCursor:true})
+ carZone.on('pointerdown',()=>{
+ this.depart(this.district==='Baltimore'?'Philadelphia':'Baltimore')
+ })
+ dock.on('pointerdown',()=>{
+ if(this.district!=='Philadelphia')this.depart('Acadia')
+ })
+ this.add.zone(1646,577,115,45).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.enterNewYear())
+ const note=this.add.text(1681,546,'♫',{fontSize:'21px',color:'#ffed9b',stroke:'#632e15',strokeThickness:3}).setOrigin(.5)
+ this.tweens.add({targets:note,y:538,yoyo:true,repeat:-1,duration:850})
+ this.carZone=carZone
+ }
+ else{
+ const ground=this.add.graphics()
+ ground.fillStyle(0x496939).fillRect(0,0,width,height)
+ for(const [area,tile] of Object.entries(maps)){
+ const room=area==='cara'||area==='adam',home=area==='home'
+ this.add.image(tile.x,tile.y,home?'home':room?'rooms':'town',tile.frame).setOrigin(0).setDisplaySize(home?800:400,room||home?533:266)
+ }
+ // Plant the two garden borders between the cutaway rooms and the yard.
+ for(const left of [400,1260]){
+ for(let row=0;row<34;row++)for(let col=0;col<4;col++){
+ const x=left+7+15*col,y=7+row*15
+ ground.fillStyle(0x28482f).fillEllipse(x,y,20,21)
+ ground.fillStyle((row+col)%2?0x678739:0x527735).fillEllipse(x,y-3,17,15)
+ ground.fillStyle(0x98ac48).fillEllipse(x-3,y-7,8,5)
+ if((row*7+col*3)%5===0)ground.fillStyle(0xffcca5).fillRect(x,y-4,4,4)
+ }
+ }
+ // One transparent paving layer keeps the stone courses continuous across junctions.
+ this.add.image(0,0,'paths').setOrigin(0)
+ const paving=this.add.graphics()
+ for(const x of [400,1320]){
+ for(const y of [gardenY-20,gardenY+20]){
+ paving.fillStyle(0x643c2b).fillRect(x-5,y-9,10,12)
+ paving.fillStyle(0xffcd79).fillRect(x-3,y-8,6,6)
+ paving.fillStyle(0xffedc0).fillRect(x-6,y-11,12,3)
+ }
+ }
+ const sign=(x:number,y:number,label:string)=>{
+ this.add.text(x,y,label,{fontFamily:'Georgia',fontStyle:'bold',fontSize:'24px',backgroundColor:'#573324',color:'#fff0bb',padding:{x:12,y:6}}).setOrigin(.5).setScale(.52).setDepth(3)
+ }
+ sign(200,471,'Adam’s House')
+ sign(1520,471,'Cara’s House')
+ sign(860,215,'Malvern')
+ sign(755,gardenY-32,'← Adam’s House')
+ sign(965,gardenY-32,'Cara’s House →')
+ sign(340,547,'↓ Johns Hopkins')
+ sign(766,547,'↓ Riverside')
+ sign(960,547,'↓ Park & Airport')
+ sign(1240,580,'Airport ↓')
+ sign(1390,547,'↓ Main Street')
+ sign(318,762,'Johns Hopkins')
+ sign(1205,788,'Airport ✈')
+ sign(1071,712,'Airport ↓')
+ this.activeMemories=this.activeMemories.map(m=>({...m,coordinates:{x:maps[m.area].x+m.coordinates.x,y:maps[m.area].y+m.coordinates.y}}))
+ }
+ this.adam=this.add.sprite(this.balt?388:860,this.balt?567:gardenY,'adam',3).setOrigin(.5,.94).setDepth(2)
+ if(this.balt)this.adam.setScale(1.36)
+ this.cameras.main.setBounds(0,0,width,height)
+ this.resize()
+ for(const m of this.activeMemories){
+ if(!m.coordinates)continue
+ const {x,y}=m.coordinates
+ const box=this.add.graphics()
+ if(this.balt){
+ box.fillStyle(0x321c2b,.8).fillCircle(x,y-8,16)
+ box.lineStyle(1.5,0xffdd87).strokeCircle(x,y-8,16)
+ }
+ const target=this.add.zone(x,y-14,this.balt?50:29,this.balt?62:32).setInteractive({useHandCursor:true})
+ target.on('pointerdown',()=>{if(!this.blocked&&!this.trip){this.blocked=true;this.open(m)}})
+ const rows=['..bbbbbbbb..','.bccccccccb.','badddddddacb','badbbbbbdacb','badfffffdacb','badbbbbbdacb','badddddddacb','bbbbbbbbbbbb','.....ba.....','.....ba.....','.....ba.....','.....ba.....']
+ if(m.icon==='painted'){box.setVisible(false)}else if(m.icon!=='mail'){
+ const grid=icons[m.icon].split('/')
+ box.fillStyle(0x281920,.35).fillEllipse(x,y,15,4)
+ for(const border of [true,false])grid.forEach((row,j)=>[...row].forEach((c,i)=>{
+ if(c!=='.')box.fillStyle(border?0x412632:palette[c]).fillRect(x-7+i*1.5-Number(border),y+(j-grid.length)*1.5-Number(border),border?3.5:1.6,border?3.5:1.6)
+ }))
+ }else{
+ const colors:Record<string,number>={b:0x512f29,c:0xffcc82,a:0xa45837,d:0xdc7242,f:0xffebc1}
+ rows.forEach((row,j)=>[...row].forEach((c,i)=>{if(colors[c])box.fillStyle(colors[c]).fillRect(x-6+i,y-12+j,1,1)}))
+ }
+ if(m.icon==='pot'||m.icon==='meal'||m.icon==='burger'){
+ const steam=this.add.text(x,y-14,'〰',{fontSize:'7px'}).setOrigin(.5)
+ this.tweens.add({targets:steam,y:y-27,alpha:0,duration:1700,repeat:-1})
+ }
+ const token=this.add.text(x,this.balt?y-32:y-18,'✦',{fontSize:'17px',color:'#fff391',stroke:'#894624',strokeThickness:2}).setOrigin(.5)
+ this.tweens.add({targets:token,alpha:.55,y:this.balt?y-39:y-24,duration:890,yoyo:true,repeat:-1})
+ }
+ }
+ update(time:number,dt:number){
+ if(this.blocked||this.trip)return
+ const k=this.keys,p=this.adam
+ if(Phaser.Input.Keyboard.JustDown(k.M))this.toggleMap()
+ const dx=+(k.RIGHT.isDown||k.D.isDown)- +(k.LEFT.isDown||k.A.isDown)
+ const dy=+(k.DOWN.isDown||k.S.isDown)- +(k.UP.isDown||k.W.isDown)
+ const canWalk=this.balt?autumnWalk:walkable
+ const step=Math.min(dt,50)*.148/(Math.hypot(dx,dy)||1)
+ if(canWalk(p.x+step*dx,p.y))p.x+=step*dx
+ if(canWalk(p.x,p.y+step*dy))p.y+=step*dy
+ if(dx||dy)this.facing=dy<0?0:dy>0?1:dx<0?2:3
+ p.setFlipX(this.facing===2).setFrame(this.facing*3+(dx||dy?[0,1,0,2][Math.floor(time/135)%4]:0))
+ p.setOrigin(.5,.94+(!dx&&!dy&&time%2000<820?.03:0))
+ const distance=(x:number,y:number)=>Math.hypot(x-p.x,y-p.y)
+ if(this.port){
+ const east=this.district==='Philadelphia'
+ if(east&&((p.x>1588&&p.y>549&&p.y<=615)||(p.x>1676&&p.y<=615))){
+ if(this.near!=='New Year'){this.hint('New Year');this.near='New Year'}
+ if((dx>0&&p.x>1676)||Phaser.Input.Keyboard.JustDown(k.E)||Phaser.Input.Keyboard.JustDown(k.SPACE))this.enterNewYear()
+ return
+ }
+ const atCar=distance(east?1004:875,572)<53
+ const atDock=!east&&distance(847,462)<44
+ if(atCar||atDock){
+ const route=atCar?(east?'Baltimore':'Philadelphia'):'Acadia'
+ const label=atCar?'Drive to '+route:'Ride the turtle to Arcadia'
+ if(this.near!==label){this.hint(label);this.near=label}
+ if(Phaser.Input.Keyboard.JustDown(k.E)||Phaser.Input.Keyboard.JustDown(k.SPACE))this.depart(route)
+ return
+ }
+ }
+ const m=this.activeMemories.map(m=>({m,d:distance(m.coordinates.x,m.coordinates.y)})).sort((a,b)=>a.d-b.d).find(o=>o.d<36)?.m
+ const label=m?.title||''
+ if(label!==this.near){this.near=label;this.hint(label)}
+ if(m&&(Phaser.Input.Keyboard.JustDown(k.E)||Phaser.Input.Keyboard.JustDown(k.SPACE))){
+ this.blocked=true;this.open(m)
+ }
+ }
+}

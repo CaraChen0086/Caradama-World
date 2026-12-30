@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Photo Manager · The Story of Us</title>
+<style>
+*{box-sizing:border-box}body{background:#faf5e9;color:#342d22;margin:4vw;font:16px system-ui}h1,h2{font-family:Georgia;color:#234e41}h1{font-size:38px;margin:8px 0}small{color:#685c4e}button,select,.drop{font:inherit;background:#fffdf6;border:1px solid #c6b99e;color:inherit;border-radius:7px;padding:9px;cursor:pointer}.drop{display:block;padding:24px;text-align:center;border:2px dashed #739c83;margin:20px 0;color:#285842}.over,.active,button:hover{background:#285842;color:white}main{display:grid;grid-template-columns:190px 1fr;gap:28px}nav button{display:flex;width:100%;justify-content:space-between;margin-bottom:4px}#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}article{background:#fffdf7;padding:12px;box-shadow:0 2px 8px #44221116;border-radius:8px;overflow-wrap:anywhere}article img{width:100%;height:210px;object-fit:contain;background:#f1ebdf;cursor:zoom-in}article small{display:block;margin:7px 0}select{width:100%;margin:6px 0}dialog{background:#fffaf0;border:none}dialog img{display:block;max-width:84vw;max-height:78vh}dialog::backdrop{background:#132c26cf}button:disabled{opacity:.4}#notice{white-space:pre-wrap}@media(max-width:650px){main{display:block}nav{max-height:170px;overflow:auto}}
+nav button{text-align:left;gap:10px;line-height:1.5}nav span{font-weight:bold}section,article,select{min-width:0}select{font-size:14px}h2{line-height:1.5;margin-top:0}
+@media(min-width:651px){main{grid-template-columns:min(32vw,320px) minmax(0,1fr)}nav{position:sticky;top:12px;max-height:95vh;overflow:auto}}
+</style>
+<small>THE STORY OF US　 /　 LOCAL CREATOR TOOLS</small><h1>Photo Manager</h1><a href="http://127.0.0.1:5189/">Balt–Philly · 批量填写日期和事件 →</a>
+<div>Malvern · Spring 2025　 /　 Only original EXIF capture dates are matched automatically.</div>
+<label class="drop" id="drop">Drop photos here or <u>choose files</u><input type=file hidden multiple accept=".png,.jpg,.jpeg,.webp,.heif,.heic"></label>
+<p id="notice" role="status"></p><p id="summary"></p>
+<main><nav></nav><section><h2></h2><div id="cards"></div></section></main>
+<dialog><button onclick="this.parentNode.close()">Close ×</button><img alt="Photo preview"></dialog>
+<script>
+const $=q=>document.querySelector(q)
+let current='review',last=''
+const events={
+  "2025-03-12": "第一次见面",
+  "2025-03-16": "第二次见面",
+  "2025-03-21": "第三次见面",
+  "2025-03-26": "第四次见面",
+  "2025-04-01": "第一次送花、Tacos 和红酒",
+  "2025-04-06": "生日蛋糕，Happy Birthday, Jiejie",
+  "2025-04-10": "Adam 做的菠萝汉堡",
+  "2025-04-11": "小鹿眼睛、健身、手撕鸡和 Midnight Bar",
+  "2025-04-12": "雨中穿他的外套，第一次去 Polly G’s 吃披萨",
+  "2025-04-13": "看球、带他回家、特拉华河畔和中东菜",
+  "2025-04-14": "回到 Malvern，做鸡翅和蒸蛋",
+  "2025-04-16": "去 Friday Saturday Sunday 吃饭",
+  "2025-04-17": "看去中国的机票，和 Lily 吃晚饭",
+  "2025-04-22": "去看 Adam 踢球",
+  "2025-04-23": "吃 Tacos，晚上一起喝啤酒",
+  "2025-04-25": "第一次吹蒲公英，Adam 做三文鱼",
+  "2025-04-26": "自驾去约翰斯·霍普金斯、酒吧、水边吃薯条和麦当劳",
+  "2025-04-29": "在 Laser Wolf 假装过生日，想吃免费冰淇淋",
+  "2025-04-30": "一起逛市场",
+  "2025-05-02": "Adam 开车送我踏上回国的旅程"
+}
+const label=d=>d==='review'?'Review · 待分类':Number(d.slice(5,7))+'月'+Number(d.slice(8))+'日 · '+events[d]
+function el(parent,tag,text){let e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+async function post(url,body,headers={}){
+ const r=await fetch(url,{method:'POST',body,headers:{'X-Local':'1',...headers}})
+ if(!r.ok)throw Error('Could not save. Check file type and size (150 MB maximum).')
+}
+async function refresh(){
+ const r=await (await fetch('/list')).text()
+ if(last===r||document.activeElement.tagName==='SELECT')return
+ last=r
+ const {items,dates,duplicates,errors}=JSON.parse(r)
+ const nav=$('nav'),cards=$('#cards')
+ nav.replaceChildren();cards.replaceChildren()
+ const count=d=>items.filter(i=>i.date===d).length
+ $('#summary').innerText=items.length+' unique · '+duplicates.length+' duplicates skipped · '+dates.filter(count).length+' dates with photos\n'+duplicates.map(d=>'Duplicate · '+d).concat(Object.entries(errors).map(([k,v])=>'Import error · '+k+' '+v)).join('\n')
+ const groups=['review',...dates].filter(count)
+ if(!groups.includes(current))current=groups[0]||'review'
+ for(const d of groups){
+ const b=el(nav,'button',label(d));el(b,'span',count(d)||'—')
+ if(current===d)b.className='active'
+ b.onclick=()=>{current=d;last='';refresh()}
+ }
+ $('h2').innerText=label(current)
+ if(!count(current))cards.innerText=current==='review'?'Nothing awaiting review.':'No photos yet.'
+ items.filter(i=>i.date===current).forEach((i,n)=>{
+ const a=el(cards,'article',''),img=el(a,'img','')
+ img.loading='lazy';img.src='/image/'+i.id;img.alt=i.name.split('/').pop()
+ img.onclick=()=>{$('dialog img').src=img.src;$('dialog').showModal()}
+ el(a,'small',img.alt)
+ el(a,'div','Capture · '+(i.captured||'Unknown'));if(i.date!=='review')el(a,'small',label(i.date))
+ el(a,'small',i.manual?'Manually assigned':i.reason||'Matched by EXIF')
+ const move=async(date,shift=0)=>{try{await post('/move',JSON.stringify({id:i.id,date,shift}));last='';await refresh()}catch(e){$('#notice').innerText=e.message}}
+ const s=el(a,'select','');s.ariaLabel='Assign '+img.alt
+ for(const d of ['review',...(current==='review'?dates:dates.filter(count))])s.add(new Option(label(d),d,false,d===current))
+ s.onchange=()=>{s.blur();move(s.value)}
+ if(current!=='review')for(const j of [-1,1]){
+ const b=el(a,'button',j<0?'← Earlier':'Later →');b.disabled=n+j<0||n+j>=count(current);b.onclick=()=>move(current,j)
+ }
+ })
+}
+async function upload(files){
+ const msg=$('#notice');let failed=[]
+ for(const file of Array.from(files)){
+ msg.innerText='Copying '+file.name
+ try{await post('/upload',file,{'X-Name':encodeURIComponent(file.name)})}catch{failed.push(file.name)}
+ }
+ msg.innerText=failed.length?'Could not copy '+failed.join(', '):'Copied to inbox. Albums refresh automatically.'
+ $('input').value=''
+}
+$('input').onchange=e=>upload(e.target.files)
+document.ondragover=e=>{e.preventDefault();$('#drop').classList.add('over')}
+document.ondrop=e=>{e.preventDefault();$('#drop').classList.remove('over');upload(e.dataTransfer.files)}
+refresh();setInterval(refresh,2500)
+</script></html>

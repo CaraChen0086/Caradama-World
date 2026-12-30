@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Balt–Philly · Photo Manager</title>
+<style>
+body{background:#fff8ed;color:#423022;font:15px/1.6 system-ui;margin:3% auto;width:94%;max-width:1180px}a{color:#23645d}h1{font: bold clamp(26px,4vw,48px) Georgia;margin:18px 0}header{position:sticky;top:0;background:#fff8edf7;padding:12px 0;border-bottom:1px solid #cfbca6;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center}button,input{font:inherit;padding:8px;border:1px solid #bfaa93;border-radius:7px;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.5}#save{background:#245b50;color:white}#event{flex:1;min-width:150px}section{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:12px}label{background:white;padding:6px;border-radius:10px;cursor:pointer;overflow-wrap:anywhere}label:has(:checked){outline:3px solid #287467;background:#d7efe3}img{width:100%;height:150px;object-fit:contain;background:#f4ede5;border-radius:6px}small{display:block}input[type=checkbox]{accent-color:#276658;transform:scale(1.3)}h3{margin:28px 0 10px}output{color:#226558}
+</style>
+<a href="http://127.0.0.1:5188/">← Malvern</a>　 /　 <a href="http://127.0.0.1:5173/">Our Journey</a>
+<h1>Between Baltimore and Philly</h1>
+<p>按相机日期排列，仅供参考。可跨组选图，手填实际日期和事件。保存后重新进入世界，同一天的照片会出现在同一个闪星物件里。</p>
+<header><b id=count></b><input type=date id=day aria-label="实际日期"><input id=event placeholder="事件（可留空）"><button id=save>保存所选</button><button id=clear>取消选择</button><button id=reset>撤回到待填写</button><output id=msg></output></header>
+<main></main>
+<script>
+const $=id=>document.getElementById(id), chosen=new Set()
+let rows=[]
+function update(){
+ $('count').textContent='已选 '+chosen.size+' / '+rows.length+'　待填 '+rows.filter(r=>!r.date).length
+ $('save').disabled=$('reset').disabled=!chosen.size
+ document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=chosen.has(c.value))
+ if(chosen.size===1){let r=rows.find(r=>chosen.has(r.name));$('day').value=r.date;$('event').value=r.event}
+ if(!chosen.size){$('day').value='';$('event').value=''}
+}
+function render(){
+ let main=document.querySelector('main');main.replaceChildren()
+ for(let d of new Set(rows.map(r=>r.capture))){
+ let group=rows.filter(r=>r.capture===d),h=document.createElement('h3'),btn=document.createElement('button'),s=document.createElement('section')
+ h.textContent='拍摄参考　'+d+'　';btn.textContent='选中这组 '+group.length+' 张'
+ btn.onclick=()=>{group.forEach(r=>chosen.add(r.name));update();$('day').value=d;$('event').value=group.every(r=>r.event===group[0].event)?group[0].event:''}
+ h.append(btn);main.append(h,s)
+ for(let r of group){
+ let l=document.createElement('label'),c=document.createElement('input'),im=new Image(),info=document.createElement('small')
+ im.src='/thumb/'+r.name;im.loading='lazy';c.type='checkbox';c.value=r.name
+ c.onchange=()=>{if(c.checked)chosen.add(r.name);else chosen.delete(r.name);update()}
+ info.textContent=(r.date||'待填写')+' '+r.event
+ l.append(im,c,r.name.split('.')[0],info);s.append(l)
+ }
+ }
+ update()
+}
+async function load(){rows=await(await fetch('/list')).json();render()}
+async function tag(reset){
+ let date=reset?'':$('day').value,event=$('event').value
+ if(!reset&&!date)return $('msg').textContent='请填写日期'
+ if([...chosen].some(n=>rows.find(r=>r.name===n).date)&&!confirm('将更新所选照片已有的日期和事件，继续吗？'))return
+ try{
+ let resp=await fetch('/tag',{method:'POST',headers:{'X-Local':'1'},body:JSON.stringify({date,event,names:[...chosen]})})
+ if(!resp.ok)throw Error()
+ $('msg').textContent='已保存 '+chosen.size+' 张 '+date;chosen.clear();await load()
+ }catch{$('msg').textContent='请检查本地服务并刷新核对'}
+}
+$('clear').onclick=()=>{chosen.clear();update()}
+$('save').onclick=()=>tag(false);$('reset').onclick=()=>tag(true)
+load()
+</script></html>

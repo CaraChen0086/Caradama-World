@@ -1,0 +1,16 @@
+photo-inbox/
+.albums/
+.venv/
+work/
+dist/
+node_modules/
+__pycache__/
+outputs/
+.DS_Store
+.env*
+*.key
+.private/
+src/data/malvern.json
+src/data/autumn.json
+src/data/finale.json
+public/assets/title.png
