@@ -220,6 +220,7 @@ dialog.aquarium{width:min(91vw,calc((92dvh - 56px)*2),1320px)}
 .gathered>div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:540px;margin:auto}
 .gathered>div span{background:#fff0cc;color:#67381e;border:3px solid #ba793e;border-radius:7px;display:grid;place-items:center;padding:4px;line-height:1.25}
 .gathered canvas{width:clamp(24px,6vh,52px)}
-.gathered button{display:block;margin:12px auto}
+.gathered button{display:block;margin:12px auto;color:#482414}
+.gathered button:focus-visible{outline:2px solid #ffe4a6;outline-offset:4px}
 .gathered p{margin:10px auto}
 @media(max-width:640px){.homeLife footer{min-height:32px;padding:6px}.homeLife .gathered{position:fixed;inset:0;background:#392318f5}.leaveLife,.basketKey{top:4px;min-height:30px}.homeLife .leaveLife{right:5px;padding:2px 9px}.basketKey{left:5px;padding:5px}}
