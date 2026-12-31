@@ -3,7 +3,7 @@ const records=profile.malvern
 import type {Area} from './maps'
 const sites:[Area,string,number,number,string][]=[
  ['home','Mailbox',430,315,'mail'],
- ['adam','Photo frame',326,202,'frame'],
+ ['adam','Photo album',258,347,'painted'],
  ['cara','Our Third Date',263,276,'heart'],
  ['cara','Keepsake',72,329,'heart'],
  ['shops','First bouquet',134,146,'bouquet'],

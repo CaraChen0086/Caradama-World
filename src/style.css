@@ -202,3 +202,24 @@ dialog.meeting::backdrop{background:linear-gradient(transparent 55%,#2f140b38)}
  .townMap{top:8px}
 }
 @media(max-width:500px){.townMap{top:62px}}
+
+dialog.homeLife{padding:0;background:#40251f;border:5px solid #74432a;box-shadow:0 0 0 3px #e5a866,0 0 0 7px #40231d,0 20px 65px #15160dcc;max-width:96vw;max-height:96dvh;width:min(94vw,calc((93dvh - 60px)*1.777),1672px);border-radius:7px}
+dialog.aquarium{width:min(91vw,calc((92dvh - 56px)*2),1320px)}
+.homeLife::backdrop{background:#171211bc;backdrop-filter:blur(4px)}
+.habitat{position:relative}
+.habitat>canvas{width:100%;height:auto;display:block;cursor:pointer;touch-action:manipulation;outline:none}
+.homeLife footer{min-height:44px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px 12px;border-top:3px solid #270f11;background:linear-gradient(#814324,#4d271d);box-shadow:inset 0 2px #df9851;color:#ffdfac;font:clamp(12px,1.4vw,17px) Georgia;padding:8px 14px}
+.homeLife footer b{color:#fff1bf;font:700 clamp(14px,1.6vw,20px) Georgia}
+.homeLife button{background:#ffe7af;box-shadow:inset 0 0 0 2px #ffefcf,0 3px #49251a;border:2px solid #6e3922;font:bold 14px monospace}
+.homeLife button:hover{background:#ffefcd}
+.leaveLife,.basketKey{position:absolute;top:10px;z-index:2;min-height:38px}
+.homeLife .leaveLife{right:10px;font-size:19px;padding:6px 11px}
+.basketKey{left:10px}
+.lifeError{position:absolute;inset:42% 0 auto;color:ivory}
+.homeLife .gathered{position:absolute;inset:0;display:block;max-width:100%;overflow:auto;margin:0;text-align:center;background:#281910c9;color:#ffedcf;padding:clamp(6px,3vh,32px) 8px;font:clamp(12px,1.5vw,17px) Georgia}
+.gathered>div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:540px;margin:auto}
+.gathered>div span{background:#fff0cc;color:#67381e;border:3px solid #ba793e;border-radius:7px;display:grid;place-items:center;padding:4px;line-height:1.25}
+.gathered canvas{width:clamp(24px,6vh,52px)}
+.gathered button{display:block;margin:12px auto}
+.gathered p{margin:10px auto}
+@media(max-width:640px){.homeLife footer{min-height:32px;padding:6px}.homeLife .gathered{position:fixed;inset:0;background:#392318f5}.leaveLife,.basketKey{top:4px;min-height:30px}.homeLife .leaveLife{right:5px;padding:2px 9px}.basketKey{left:5px;padding:5px}}

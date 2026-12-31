@@ -43,7 +43,7 @@ for(const day of [...Object.keys(profile.autumn),'12-31']){
 }
 const cover=pack(readFileSync('public/assets/title.png'))
 pack(Buffer.from(JSON.stringify({profile,cover,spring,fall})),'index')
-for(const art of ['adam-trail','cara-looks','autumn','beehive','cabin','drive','evening','goldnight','home','island','mainland','paths','river','rooms','town']){
+for(const art of ['adam-trail','aquarium','orchard','cara-looks','autumn','beehive','cabin','drive','evening','goldnight','home','island','mainland','paths','river','rooms','town']){
  copyFileSync('public/assets/'+art+'.png',join(dest,'assets',art+'.png'))
 }
 writeFileSync(join(dest,'.nojekyll'),'')

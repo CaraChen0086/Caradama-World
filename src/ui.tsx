@@ -1,3 +1,4 @@
+import HomeLife,{type Visit} from './HomeLife'
 import TitleArt from './TitleArt'
 import Backpack from './Backpack'
 import Meeting from './Meeting'
@@ -22,6 +23,7 @@ export default function App(){
  const [memory,setMemory]=useState<Memory|null>(null)
  const [hint,setHint]=useState('')
  const [travel,fly]=useState<'map'|'game'|null>(null)
+ const [visit,explore]=useState<Visit|null>(null)
  const [meeting,talk]=useState<'home'|'summit'|null>(null)
  const [bag,showBag]=useState<Bag|null>(null)
  function closeBag(){
@@ -60,16 +62,16 @@ export default function App(){
  return ()=>{clearTimeout(a);clearTimeout(b)}
  },[travel])
  useEffect(()=>{
- if(screen!=='midnight')mix(screen,!!memory)
- if(scene.current)scene.current.blocked=!!(settings||memory||travel||bag||meeting)
+ if(screen!=='midnight')mix(screen,!!memory||!!visit)
+ if(scene.current)scene.current.blocked=!!(settings||visit||memory||travel||bag||meeting)
  if(memory&&!save.seen.includes(memory.id)){save.seen.push(memory.id);persist()}
- },[screen,settings,memory,travel,bag,meeting])
+ },[screen,settings,memory,travel,bag,meeting,visit])
  useEffect(()=>{
   const world=scene.current
-  if(!memory||!world?.scene?.isActive())return
+  if(!(memory||visit)||!world?.scene?.isActive())return
   world.scene.pause()
   return ()=>{if(scene.current===world)world.scene.resume()}
- },[!!memory])
+ },[!!memory,!!visit])
  const [status,message]=useState('')
  const date=memory?.date
  useEffect(()=>{
@@ -90,7 +92,7 @@ export default function App(){
  useEffect(()=>{
  if(screen!=='game'||!ready||!mount.current)return
  setHint('')
- const world=new WorldScene(setMemory,setHint,balt?albums.filter(m=>!atStop(m)):albums,balt,ride,()=>go('midnight'),showBag,()=>talk('home'))
+ const world=new WorldScene(setMemory,setHint,balt?albums.filter(m=>!atStop(m)):albums,balt,ride,()=>go('midnight'),showBag,()=>talk('home'),explore)
  scene.current=world
  const game=new Phaser.Game({parent:mount.current,type:Phaser.AUTO,scene:world,pixelArt:true,roundPixels:true,scale:{mode:Phaser.Scale.RESIZE},backgroundColor:'#234535'})
  return ()=>{scene.current=null;game.destroy(true)}
@@ -98,7 +100,7 @@ export default function App(){
  useEffect(()=>{
  const escape=(e:KeyboardEvent)=>{
  if(e.key!=='Escape')return
- if(screen==='midnight'||meeting)return
+ if(screen==='midnight'||meeting||visit)return
  if(route&&!memory&&!bag)return
  if(travel)finish()
  else if(bag)closeBag()
@@ -108,7 +110,7 @@ export default function App(){
  }
  window.addEventListener('keydown',escape)
  return ()=>window.removeEventListener('keydown',escape)
- },[screen,memory,travel,settings,route,bag,meeting])
+ },[screen,memory,travel,settings,route,bag,meeting,visit])
  function finishRide(){scene.current?.land();ride(null)}
  if(screen==='midnight')return <Finale leave={()=>go('map')}/>
  return <div onClickCapture={click} className={travel?'trip '+travel+'Trip':''}>
@@ -141,6 +143,10 @@ export default function App(){
  }}/>}
  {screen!=='title'&&!travel&&!route&&<button className="place" aria-label="Audio settings" onClick={()=>show(true)}>{save.mute?'♫ ×':'♫'}</button>}
  {travel&&<div className="sky" style={{animationDuration:travel==='map'?'4s':'1.5s'}}><i/><i/><button autoFocus className="back" onClick={finish}>Skip ›</button></div>}
+ {visit&&<HomeLife place={visit} leave={()=>{
+  scene.current?.input.keyboard?.resetKeys()
+  explore(null)
+ }}/>}
  {meeting&&<Meeting place={meeting} finish={()=>{
    const id=meeting==='home'?'eevee':'aster'
    scene.current?.input.keyboard?.resetKeys()

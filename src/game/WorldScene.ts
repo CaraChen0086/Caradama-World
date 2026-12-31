@@ -1,3 +1,5 @@
+import {cabinet} from './aquarium'
+import type {Visit} from '../HomeLife'
 import {boardwalk} from './pier'
 import {Companions,type Bag} from './companions'
 import type {Departure as Route} from './ride'
@@ -14,8 +16,39 @@ export class WorldScene extends Phaser.Scene {
  private keys!:Record<string,Phaser.Input.Keyboard.Key>
  private facing=1
  private visiting=false
+ private destination?:Visit
+ private tank?:Phaser.Textures.CanvasTexture
+ private nextRipple=0
+ private tankBounds?:Phaser.Geom.Rectangle
+ private installTank(){
+  if(!this.textures.exists('wetland'))return
+  const surface=this.textures.createCanvas('planted-tank',247,156)
+  if(!surface)return
+  this.tank=surface
+  this.tankBounds=new Phaser.Geom.Rectangle(129,75,129,82)
+  this.add.image(129,75,'planted-tank').setOrigin(0).setDisplaySize(129,81.2)
+   .setInteractive({useHandCursor:true}).on('pointerdown',()=>this.approach('aquarium'))
+  this.ripple(0)
+ }
+ private ripple(time:number){
+  if(!this.tank||time<this.nextRipple)return
+  this.nextRipple=time+80
+  cabinet(this.tank.getContext(),this.textures.get('wetland').getSourceImage() as HTMLImageElement,performance.now()/1000)
+  this.tank.refresh()
+ }
+ private approach(place:Visit){
+  if(this.blocked||this.trip)return
+  this.walkTo(place==='garden'?{x:279,y:169}:{x:197,y:191})
+  this.destination=place
+ }
+ private enter(place:Visit){
+  this.path=[];this.destination=undefined;this.blocked=true
+  this.input.keyboard?.resetKeys()
+  this.facing=0;this.adam.setFlipX(false).setFrame(0)
+  this.visit(place)
+ }
  private meetCara(){
-  this.path=[];this.visiting=false;this.blocked=true;this.facing=3
+  this.path=[];this.visiting=false;this.destination=undefined;this.blocked=true;this.facing=3
   this.adam.setFlipX(false).setFrame(9)
   this.input.keyboard?.resetKeys()
   this.talk()
@@ -54,7 +87,7 @@ export class WorldScene extends Phaser.Scene {
  }
  private walkTo(point:{x:number,y:number}){
   if(this.blocked||this.trip)return
-  this.visiting=false
+  this.visiting=false;this.destination=undefined
   this.path=routeTo(this.adam,point,this.balt?autumnWalk:walkable)
  }
  private enterNewYear(){
@@ -80,11 +113,8 @@ export class WorldScene extends Phaser.Scene {
  else cam.startFollow(this.adam,true,.14,.14).centerOn(this.adam.x,this.adam.y)
  }
  blocked=false
- constructor(private open:(m:Memory)=>void,private hint:(s:string)=>void,private activeMemories:Memory[]=memories,private balt=false,private ride:(route:Route)=>void=()=>{},private midnight:()=>void=()=>{},private bag:(id:Bag)=>void=()=>{},private talk:()=>void=()=>{}){
+ constructor(private open:(m:Memory)=>void,private hint:(s:string)=>void,private activeMemories:Memory[]=memories,private balt=false,private ride:(route:Route)=>void=()=>{},private midnight:()=>void=()=>{},private bag:(id:Bag)=>void=()=>{},private talk:()=>void=()=>{},private visit:(place:Visit)=>void=()=>{}){
  super('world')
- // The book beside the sofa opens the same album as the desk frame.
- const frame=activeMemories.find(m=>m.area==='adam'&&m.date==='2025-03-16')
- if(frame)this.activeMemories=[...activeMemories,{...frame,title:'Photo album',icon:'painted',coordinates:{x:258,y:347}}]
  }
  preload(){
  if(this.balt)this.load.image('autumn','./assets/autumn.png')
@@ -93,6 +123,7 @@ export class WorldScene extends Phaser.Scene {
  this.load.spritesheet('rooms','./assets/rooms.png',{frameWidth:768,frameHeight:1024})
  this.load.image('paths','./assets/paths.png')
  this.load.spritesheet('cara','./assets/cara-looks.png',{frameWidth:144,frameHeight:256})
+ this.load.image('wetland','./assets/aquarium.png')
  this.load.image('home','./assets/home.png')
  }
  this.load.spritesheet('adam','./assets/adam-trail.png',{frameWidth:96,frameHeight:96})
@@ -154,6 +185,9 @@ export class WorldScene extends Phaser.Scene {
  const sign=(x:number,y:number,label:string)=>{
  this.add.text(x,y,label,{fontFamily:'Georgia',fontStyle:'bold',fontSize:'24px',backgroundColor:'#573324',color:'#fff0bb',padding:{x:12,y:6}}).setOrigin(.5).setScale(.52).setDepth(3)
  }
+ this.installTank()
+ this.add.text(306,45,'Garden ↑',{fontFamily:'Georgia',fontStyle:'bold',fontSize:'23px',backgroundColor:'#452b19',color:'#fff4b4',padding:{x:11,y:7}})
+  .setOrigin(.5).setScale(.55).setDepth(1).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.approach('garden'))
  sign(200,471,'Adam’s House')
  sign(1520,471,'Cara’s House')
  sign(860,215,'Malvern')
@@ -186,7 +220,7 @@ export class WorldScene extends Phaser.Scene {
  }
  const openBag=(id:Bag)=>{
   if(this.blocked||this.trip)return
-  if(id==='bag'){this.path=[];this.visiting=false}
+  if(id==='bag'){this.path=[];this.visiting=false;this.destination=undefined}
   this.blocked=true
   this.input.keyboard?.resetKeys()
   this.bag(id)
@@ -229,13 +263,14 @@ export class WorldScene extends Phaser.Scene {
  update(time:number,dt:number){
  if(this.blocked||this.trip)return
  const k=this.keys,p=this.adam
+ if(this.tankBounds&&Phaser.Geom.Intersects.RectangleToRectangle(this.cameras.main.worldView,this.tankBounds))this.ripple(time)
  if(Phaser.Input.Keyboard.JustDown(k.B)){
-  this.path=[];this.visiting=false;this.blocked=true;this.input.keyboard?.resetKeys();this.bag('bag');return
+  this.path=[];this.visiting=false;this.destination=undefined;this.blocked=true;this.input.keyboard?.resetKeys();this.bag('bag');return
  }
  if(Phaser.Input.Keyboard.JustDown(k.M))this.toggleMap()
  let dx=+(k.RIGHT.isDown||k.D.isDown)- +(k.LEFT.isDown||k.A.isDown)
  let dy=+(k.DOWN.isDown||k.S.isDown)- +(k.UP.isDown||k.W.isDown)
- if(dx||dy){this.path=[];this.visiting=false}
+ if(dx||dy){this.path=[];this.visiting=false;this.destination=undefined}
  const target=this.path[0]
  if(target){dx=target.x-p.x;dy=target.y-p.y}
  const canWalk=this.balt?autumnWalk:walkable
@@ -268,6 +303,15 @@ export class WorldScene extends Phaser.Scene {
  if(Phaser.Input.Keyboard.JustDown(k.E)||Phaser.Input.Keyboard.JustDown(k.SPACE))this.depart(route)
  return
  }
+ }
+ if(!this.balt){
+  const place=distance(279,169)<32?'garden':distance(197,191)<51?'aquarium':null
+  if(place){
+   const label=place==='garden'?'Back garden':'Adam’s Aquarium'
+   if(this.near!==label){this.hint(label);this.near=label}
+   if((this.destination===place&&!this.path.length)||Phaser.Input.Keyboard.JustDown(k.E)||Phaser.Input.Keyboard.JustDown(k.SPACE))this.enter(place)
+   return
+  }
  }
  if(!this.balt&&distance(1625,405)<47){
   if(this.near!=='Baby Cara'){this.hint('Baby Cara');this.near='Baby Cara'}
