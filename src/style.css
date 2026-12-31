@@ -233,3 +233,23 @@ dialog.award{width:min(90vw,94dvh,675px)}
 .dreamNav button{pointer-events:auto;width:clamp(30px,5vw,57px);aspect-ratio:1;color:#542c1a;font:bold clamp(20px,3vw,36px)/1 Georgia;border-radius:50%;padding:0}
 .garage footer button{color:#4a2b1d;font:700 clamp(11px,1.1vw,15px) Georgia;border-radius:5px;padding:5px 10px}
 @media(max-width:650px){.garage footer span{order:3;width:100%}.dreamNav{left:2%;right:2%}}
+
+dialog.fridge{overflow:hidden;width:min(94vw,139.5dvh,1536px)}
+.fridgeView{position:relative;width:100%}
+.fridgeView canvas{display:block;width:100%;height:auto}
+.fridge .magnet{position:absolute;background:transparent;padding:0;border:0;box-shadow:none;border-radius:20%}
+.fridge .magnet:hover{background:transparent}
+.fridge .magnet:focus-visible{outline:3px dashed #893728;outline-offset:-1px}
+.fridge .previous,.fridge .next{top:75.8%;width:6.5%;height:9.2%;border-radius:50%}
+.fridge .previous{left:64.4%}.fridge .next{left:80.5%}
+.fridge .previous:hover,.fridge .next:hover{background:#d5862824}
+.fridge .leaveLife{color:#502f1e}
+.fridge .lifeError{left:0;right:0}
+.magnetNote{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-aspect-ratio:1/1),(max-width:630px){
+ dialog.fridge{width:min(94vw,76dvh)}
+ .fridgeView{width:184%}
+ .fridge.reading .fridgeView{width:221%;margin-left:-121%}
+ dialog.fridge.reading{width:min(94vw,63dvh)}
+ .fridge.reading .leaveLife{left:8px;right:auto;font-size:23px;padding:2px 12px}
+}

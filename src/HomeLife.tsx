@@ -5,7 +5,8 @@ import {readFarm,produce,places,labels,hit,inside,near,tend,pollinate,type Farm}
 import {drawGarden,harvestIcon,type Gardener} from './game/orchard'
 
 import Garage from './Garage'
-export type Visit='garden'|'aquarium'|'garage'|'trophy'
+import Fridge from './Fridge'
+export type Visit='garden'|'aquarium'|'garage'|'trophy'|'fridge'
 type Props={place:Visit,leave:()=>void}
 function Basket({farm,close}:{farm:Farm,close:()=>void}){
  return <section className="gathered" aria-label="Harvest basket">
@@ -77,6 +78,7 @@ function gardenControls(f:Farm,leave:()=>void,notify:(s:string)=>void){
 }
 const {abs}=Math
 export default function HomeLife({place,leave}:Props){
+ if(place==='fridge')return <Fridge leave={leave}/>
  if(place==='garage'||place==='trophy')return <Garage trophy={place==='trophy'} leave={leave}/>
  return <Habitat place={place} leave={leave}/>
 }

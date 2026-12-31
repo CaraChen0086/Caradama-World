@@ -1,3 +1,4 @@
+import {littleDoor} from './magnets'
 import {cabinet} from './aquarium'
 import type {Visit} from '../HomeLife'
 import {boardwalk} from './pier'
@@ -10,6 +11,7 @@ import {memories, type Memory} from '../data/memories'
 
 import {maps,walkable,routeTo,width,height,gardenY} from '../data/maps'
 const stops={
+ fridge:{x:124,y:187,r:22,label:'Fridge magnets'},
  garden:{x:279,y:169,r:32,label:'Back garden'},
  aquarium:{x:197,y:191,r:51,label:'Adam’s Aquarium'},
  garage:{x:127,y:416,r:36,label:'Adam’s Garage'},
@@ -27,6 +29,19 @@ export class WorldScene extends Phaser.Scene {
  private tank?:Phaser.Textures.CanvasTexture
  private nextRipple=0
  private tankBounds?:Phaser.Geom.Rectangle
+ private installFridge(){
+  if(this.textures.exists('magnets')){
+   const surface=this.textures.createCanvas('fridge-door',216,392)
+   if(surface){
+    littleDoor(surface.getContext(),this.textures.get('magnets').getSourceImage() as HTMLImageElement)
+    surface.refresh()
+    this.add.image(140*400/768,102*533/1024,'fridge-door').setOrigin(0).setDisplaySize(108*400/768,196*533/1024)
+   }
+  }
+  const gleam=this.add.text(116,59,'✦',{fontSize:'14px',color:'#fff9ba',stroke:'#a45920',strokeThickness:1}).setOrigin(.5).setDepth(1)
+  this.tweens.add({targets:gleam,alpha:.1,y:54,duration:1100,yoyo:true,repeat:-1})
+  this.add.zone(100,104,57,106).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.approach('fridge'))
+ }
  private installTank(){
   if(!this.textures.exists('wetland'))return
   const surface=this.textures.createCanvas('planted-tank',247,156)
@@ -130,6 +145,7 @@ export class WorldScene extends Phaser.Scene {
  this.load.spritesheet('rooms','./assets/rooms.png',{frameWidth:768,frameHeight:1024})
  this.load.image('paths','./assets/paths.png')
  this.load.spritesheet('cara','./assets/cara-looks.png',{frameWidth:144,frameHeight:256})
+ this.load.image('magnets','./assets/magnets.png')
  this.load.image('wetland','./assets/aquarium.png')
  this.load.image('home','./assets/home.png')
  }
@@ -193,6 +209,7 @@ export class WorldScene extends Phaser.Scene {
  this.add.text(x,y,label,{fontFamily:'Georgia',fontStyle:'bold',fontSize:'24px',backgroundColor:'#573324',color:'#fff0bb',padding:{x:12,y:6}}).setOrigin(.5).setScale(.52).setDepth(3)
  }
  this.installTank()
+ this.installFridge()
  this.add.text(306,45,'Garden ↑',{fontFamily:'Georgia',fontStyle:'bold',fontSize:'23px',backgroundColor:'#452b19',color:'#fff4b4',padding:{x:11,y:7}})
   .setOrigin(.5).setScale(.55).setDepth(1).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.approach('garden'))
  this.add.text(95,417,'← Garage',{fontFamily:'Georgia',fontStyle:'bold',fontSize:'23px',backgroundColor:'#452b19',color:'#fff4b4',padding:{x:11,y:7}})
