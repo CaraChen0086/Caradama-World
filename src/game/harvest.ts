@@ -1,4 +1,5 @@
 const {sin,cos}=Math
+export const wateringTime=8
 export const produce=['Apple','Strawberry','Tomato','Carrot','Pepper','Zucchini','Eggplant','Radish','Egg']
 export const places=[
  // centre of artwork, reach from the path, radius of tap area
@@ -15,7 +16,10 @@ const key='story-of-us-garden-v1'
 export function readFarm():Farm{
  try{
   const f=JSON.parse(localStorage.getItem(key)??'null')
-  if(f?.plots?.length===9&&f?.picked?.length===9)return f
+  if(f?.plots?.length===9&&f?.picked?.length===9){
+   if(f.water>Date.now()/1000+wateringTime)f.water=0
+   return f
+  }
  }catch{}
  return {plots:produce.map(()=>({until:0,bonus:false})),picked:produce.map(()=>0),leaves:0,water:0,compost:0}
 }
@@ -31,8 +35,8 @@ export function tend(f:Farm,i:number,now:number){
  const p=f.plots[i]
  let text=''
  if(i===9){
-  if(f.water>now)return 'The flower border is still damp.'
-  f.water=now+72
+  if(f.water>now)return 'Watering  ·  '+Math.ceil(f.water-now)+'s'
+  f.water=now+wateringTime
   text='Rainwater for the flowers. More bees are visiting!'
  }else if(i===10){
   if(f.compost>now)return 'Fresh compost  ·  The soil is still moist.'

@@ -1,4 +1,4 @@
-import {bee,growth,places,type Farm} from './harvest'
+import {wateringTime,bee,growth,places,type Farm} from './harvest'
 type Pen=CanvasRenderingContext2D
 const {round,sin,cos,abs,PI}=Math
 const colors:Record<string,string>={
@@ -123,6 +123,10 @@ export function drawGarden(c:Pen,bg:CanvasImageSource,adam:CanvasImageSource,f:F
  for(let i=2;i<8;i++)bed(c,i,t,growth(f,i,now),f.compost>now)
  chickens(c,t,growth(f,8,now)===1)
  pollinators(c,t,f.water>now)
+ if(f.water>now){
+  box(c,920,174,74,14,'#422b21')
+  box(c,923,177,68*(f.water-now)/wateringTime,8,'#76eafa')
+ }
  if(f.water>now)for(const x of [98,1576])for(let j=0;j<22;j++){
   const a=(t*1.25+j*.347)%1
   box(c,x+sin(j*25)*68,485+165*a+cos(j*38)*82,5,10,'#aff5ff')

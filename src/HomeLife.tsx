@@ -4,7 +4,8 @@ import {water,type Feeding} from './game/aquarium'
 import {readFarm,produce,places,labels,hit,inside,near,tend,pollinate,type Farm} from './game/harvest'
 import {drawGarden,harvestIcon,type Gardener} from './game/orchard'
 
-export type Visit='garden'|'aquarium'
+import Garage from './Garage'
+export type Visit='garden'|'aquarium'|'garage'|'trophy'
 type Props={place:Visit,leave:()=>void}
 function Basket({farm,close}:{farm:Farm,close:()=>void}){
  return <section className="gathered" aria-label="Harvest basket">
@@ -68,13 +69,18 @@ function gardenControls(f:Farm,leave:()=>void,notify:(s:string)=>void){
   }
   if(now>until){
    const i=near(p.x,p.y)
-   show(i>=0?'E  ·  '+labels[i]:'')
+   const left=Math.ceil(f.water-Date.now()/1000)
+   show(i===9&&left>0?'Watering  ·  '+left+'s':i>=0?'E  ·  '+labels[i]:'')
   }
  }
  return {p,step,key,keys,walk,stop}
 }
 const {abs}=Math
 export default function HomeLife({place,leave}:Props){
+ if(place==='garage'||place==='trophy')return <Garage trophy={place==='trophy'} leave={leave}/>
+ return <Habitat place={place} leave={leave}/>
+}
+function Habitat({place,leave}:Props){
  const garden=place==='garden'
  const [farm]=useState(readFarm)
  const [hint,notify]=useState('')

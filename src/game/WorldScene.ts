@@ -9,6 +9,13 @@ import Phaser from 'phaser'
 import {memories, type Memory} from '../data/memories'
 
 import {maps,walkable,routeTo,width,height,gardenY} from '../data/maps'
+const stops={
+ garden:{x:279,y:169,r:32,label:'Back garden'},
+ aquarium:{x:197,y:191,r:51,label:'Adam’s Aquarium'},
+ garage:{x:127,y:416,r:36,label:'Adam’s Garage'},
+ trophy:{x:296,y:224,r:33,label:'Golden trophy'}
+}
+const visits=Object.keys(stops) as Visit[]
 export class WorldScene extends Phaser.Scene {
  private path:ReturnType<typeof routeTo>=[]
  private companions?:Companions
@@ -38,7 +45,7 @@ export class WorldScene extends Phaser.Scene {
  }
  private approach(place:Visit){
   if(this.blocked||this.trip)return
-  this.walkTo(place==='garden'?{x:279,y:169}:{x:197,y:191})
+  this.walkTo(stops[place])
   this.destination=place
  }
  private enter(place:Visit){
@@ -188,6 +195,11 @@ export class WorldScene extends Phaser.Scene {
  this.installTank()
  this.add.text(306,45,'Garden ↑',{fontFamily:'Georgia',fontStyle:'bold',fontSize:'23px',backgroundColor:'#452b19',color:'#fff4b4',padding:{x:11,y:7}})
   .setOrigin(.5).setScale(.55).setDepth(1).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.approach('garden'))
+ this.add.text(95,417,'← Garage',{fontFamily:'Georgia',fontStyle:'bold',fontSize:'23px',backgroundColor:'#452b19',color:'#fff4b4',padding:{x:11,y:7}})
+  .setOrigin(.5).setScale(.55).setDepth(1).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.approach('garage'))
+ const glint=this.add.text(380,96,'✦',{fontSize:'14px',color:'#fff9ba',stroke:'#b96810',strokeThickness:1}).setOrigin(.5).setDepth(1)
+ this.tweens.add({targets:glint,alpha:.18,y:91,duration:940,yoyo:true,repeat:-1})
+ this.add.zone(381,107,38,42).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.approach('trophy'))
  sign(200,471,'Adam’s House')
  sign(1520,471,'Cara’s House')
  sign(860,215,'Malvern')
@@ -305,9 +317,9 @@ export class WorldScene extends Phaser.Scene {
  }
  }
  if(!this.balt){
-  const place=distance(279,169)<32?'garden':distance(197,191)<51?'aquarium':null
+  const place=visits.find(id=>distance(stops[id].x,stops[id].y)<stops[id].r)
   if(place){
-   const label=place==='garden'?'Back garden':'Adam’s Aquarium'
+   const label=stops[place].label
    if(this.near!==label){this.hint(label);this.near=label}
    if((this.destination===place&&!this.path.length)||Phaser.Input.Keyboard.JustDown(k.E)||Phaser.Input.Keyboard.JustDown(k.SPACE))this.enter(place)
    return
