@@ -46,6 +46,10 @@ pack(Buffer.from(JSON.stringify({profile,cover,spring,fall})),'index')
 for(const art of ['adam-trail','aquarium','garage','fridge','magnets','orchard','cara-looks','autumn','beehive','cabin','drive','evening','goldnight','home','island','mainland','paths','river','rooms','town']){
  copyFileSync('public/assets/'+art+'.png',join(dest,'assets',art+'.png'))
 }
+for(const sheet of ['mountain','homestead','outfit','craft','field','sport','keepsakes']){
+ const name='dream-'+sheet+'.webp'
+ copyFileSync(join('public/assets',name),join(dest,'assets',name))
+}
 writeFileSync(join(dest,'.nojekyll'),'')
 writeFileSync(join(dest,'robots.txt'),'User-agent: *\nDisallow: /\n')
 console.log('Protected pictures:',Object.values(spring).flat().length,fall.flatMap(d=>d.photos).length)

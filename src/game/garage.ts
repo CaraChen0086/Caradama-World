@@ -1,4 +1,4 @@
-import {gear,imagine} from './dreams'
+import {gear,imagine,sprite,gleam,glow,type Art} from './dreams'
 type Pen=CanvasRenderingContext2D
 const {sin,cos,PI,round,min}=Math
 const dark='#45231c',brass='#ffc04c',ivory='#fff3ce'
@@ -13,47 +13,93 @@ function frame(c:Pen,x:number,y:number,w:number,h:number,r:number,fill:string,ed
 function label(c:Pen,text:string,x:number,y:number,size:number,width:number,color=dark){
  c.fillStyle=color;c.font='bold '+size+'px Georgia, serif';c.textAlign='center';c.fillText(text,x,y,width)
 }
-export function paintGarage(c:Pen,room:CanvasImageSource,adam:CanvasImageSource,mini:Pen,t:number,index:number,age:number,found:Set<string>){
- c.imageSmoothingEnabled=false
+function brassPin(c:Pen,x:number,y:number){
+ frame(c,x-9,y-9,18,18,8,'#b67137','#572e1d',3)
+ c.fillStyle='#ffdf86';c.fillRect(x-5,y-5,9,6)
+ c.fillStyle='#8c4925';c.fillRect(x-3,y+4,8,3)
+}
+function brackets(c:Pen,index:number,t:number){
+ const [,x,y,w,h]=gear[index]
+ const hx=w/2+3*sin(t*4),hy=h/2+3*sin(t*4)
+ for(const sx of [-1,1])for(const sy of [-1,1]){
+  c.save();c.translate(x+hx*sx,y+hy*sy);c.scale(-sx,-sy)
+  c.beginPath();c.moveTo(0,20);c.lineTo(0,6);c.lineTo(6,6);c.lineTo(6,0);c.lineTo(20,0)
+  c.lineWidth=9;c.strokeStyle='#502417';c.stroke()
+  c.lineWidth=5;c.strokeStyle='#fff0a6';c.stroke();c.restore()
+ }
+}
+export function paintGarage(c:Pen,room:CanvasImageSource,art:Art,mini:Pen,t:number,index:number,age:number,found:Set<string>,focus=-1,openAge=age,previous?:CanvasImageSource){
+ c.save()
+ c.imageSmoothingEnabled=true
  c.drawImage(room,0,0)
- const dim=index>=0?min(1,age*4):0
+ for(const x of [417,843,1230])glow(c,x,91,164,'255,176,69',.21+.025*sin(t*2+x))
+ // Slow motes in the light from the side window.
+ for(let i=0;i<26;i++){
+  const x=1250-((t*22+i*37)%575),v=150+(t*9+i*101)%612
+  c.globalAlpha=.63*Math.max(0,sin(t*1.3+i))
+  c.fillStyle='#fff0af';c.fillRect(x,v+sin(i+t)*8,3+i%3,3+i%3)
+ }
+ c.globalAlpha=1
+ const dim=index>=0?min(1,openAge*4):0
  if(dim){
-  c.fillStyle='rgba(35,14,20,'+dim*.44+')';c.fillRect(0,0,1672,941)
+  c.fillStyle='rgba(35,14,20,'+dim*.51+')';c.fillRect(0,0,1672,941)
  }else{
   for(let j=0;j<3;j++){
    const [id,x,y]=gear[(Math.floor(t*.65)*7+j*11+8)%gear.length]
    const s=sin(PI*(t*.65%1))
-   if(!found.has(id)&&s>.15)spark(c,x+8,y-12-s*12,s*15)
+   if(!found.has(id)&&s>.15){
+    glow(c,x+8,y-15,39,'255,199,83',.55*s)
+    spark(c,x+8,y-12-s*12,s*15)
+   }
   }
+  if(focus>=0)brackets(c,focus,t)
  }
- const y=684+round(3*sin(t*3))
- c.drawImage(adam,0,96,96,96,712,y,248,248)
- if(index<0)return
+ // Adam at the foot of the thought bubble, full-size artwork from the same sheet.
+ const excited=index>=0||focus>=0
+ const frameID=excited?14:t%6>5.05?13:12
+ const y=907
+ c.save();c.fillStyle='#39191880';c.beginPath();c.ellipse(836,y-2,72,13,0,0,PI*2);c.fill();c.restore()
+ sprite(c,art,'outfit',frameID,836,y,excited?198:215,excited?.41:.5,.009*sin(t*3))
+ if(index<0){c.restore();return}
  const item=gear[index]
- c.save()
  c.globalAlpha=dim
  for(let i=0;i<3;i++){
-  const x=916+i*31,v=728-i*39+sin(t*3+i)*3,r=10+6*i
+  const x=936+i*33,v=742-i*33+sin(t*3+i)*3,r=9+6*i
   frame(c,x-r,v-r,2*r,2*r,r,ivory,dark,5)
  }
- c.translate(0,42*(1-dim))
- frame(c,258,55,1156,576,76,'#381a16b0','#381a16b0',10)
- frame(c,258,43,1156,576,76,ivory,dark,10)
- frame(c,268,53,1136,556,64,ivory,'#d09759',4)
+ c.translate(0,21*(1-dim))
+ // A polished cherrywood bezel, inlaid brass and cream enamel.
+ frame(c,208,57,1256,595,63,'#492321','#2b1716',12)
+ frame(c,208,45,1256,592,63,'#a4542a',dark,9)
+ frame(c,217,52,1238,575,54,'#e7a352','#ffda85',4)
+ frame(c,225,59,1222,562,48,ivory,'#693222',4)
  c.save()
- frame(c,283,67,1106,459,50,dark,dark,5)
+ frame(c,234,68,1204,523,41,dark,dark,5)
  c.clip()
- imagine(mini,adam,item,age%5)
- c.drawImage(mini.canvas,283,67,1106,459)
- // Soften the reset when the next five-second take starts.
+ imagine(mini,art,item,age%5)
+ if(previous&&age<.22){
+  mini.save()
+  mini.globalAlpha=1-age/.22
+  mini.drawImage(previous,0,0)
+  mini.restore()
+ }
+ c.drawImage(mini.canvas,234,68,1204,523)
  const phase=age%5
  if(phase>4.55){
-  imagine(mini,adam,item,0)
+  imagine(mini,art,item,0)
   c.globalAlpha=(phase-4.55)/.45
-  c.drawImage(mini.canvas,283,67,1106,459)
+  c.drawImage(mini.canvas,234,68,1204,523)
  }
  c.restore()
- label(c,item[6],836,582,40,1022)
+ frame(c,225,555,1222,82,32,ivory,'#6b311a',5)
+ for(const x of [272,1400]){brassPin(c,x,596);gleam(c,x-4,589,7)}
+ label(c,item[6],836,609,39,1058)
+ c.font='bold 31px Georgia,serif'
+ const w=c.measureText(item[5]).width/2+65
+ frame(c,836-w,18,2*w,63,16,'#9b4a28',dark,7)
+ frame(c,842-w,23,2*w-12,51,12,'#6a3220','#efb566',3)
+ for(const x of [864-w,808+w])gleam(c,x,48,10,'#ffd780')
+ label(c,item[5],836,59,31,w*2-86,ivory)
  c.restore()
 }
 export function paintTrophy(c:Pen,t:number){
